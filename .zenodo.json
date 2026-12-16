@@ -1,0 +1,25 @@
+{
+  "title": "The Limits of Bayesian Agreement: Directed disagreement, heterogeneous priors, and the number of states",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "publication_date": "2026-12-16",
+  "creators": [
+    {
+      "name": "Atashbar, Tohid",
+      "orcid": "0009-0006-9907-2777"
+    }
+  ],
+  "description": "<p>A panel can know that some forecast exceeds another by a specified margin without knowing which comparison holds. We model the admissible comparisons by a directed graph. Each agent reports a posterior probability of the same binary event, and the ratio of any two personal priors is bounded by a finite constant L. We find the largest margin that can be guaranteed over priors and information structures and ask how many states a model attaining it requires. A finite-dimensional convex test replaces arbitrary information structures by pairs of states. It yields an optimal model on at most 2(r+s)+3n-3 states, where r and s count the distinct senders and receivers of comparisons among n agents. For the complete graph and the one-way cycle the value is L(n-2)/(1+L(n-2)) for n &ge; 4; the common-prior case L = 1 of the complete graph, with a model on 2n states, is due to Cichomski and Osękowski (2024). For every n &ge; 22 the largest minimum number of states over graphs with n agents is exactly 2n, for every L. Small panels behave differently. A directed triangle requires twelve states when L &gt; 1+sqrt(2), and a five-agent graph requires eleven at L = 100. The proofs combine the calibration of posteriors with the requirement that each personal prior have total mass one. Whether 4n states always suffice is open.</p><p>Limits: a binary outcome and a cap on all likelihood ratios; other notions of heterogeneous priors, or a fixed tuple of priors, define different problems; the number of states measures the size of the joint model, not the signals of any agent or any communication; the general bound is not sharp, the threshold 22 is not optimized (the least threshold lies between 6 and 22), and whether 4n states always suffice is open; the decidability result gives no efficient algorithm; the programs check finitely many instances, exactly for the triangle, the elementary constructions and the partner inequalities of the large-panel proof, and in 60-digit floating point for two reciprocal receivers.</p><p>The paper, its LaTeX source, the programs (Python 3.11.0 with SymPy and mpmath) and their saved outputs are at https://github.com/tatashbar/limits-of-bayesian-agreement; the file code/README.md gives the command, the run time and the statement supported by each program.</p><p><strong>How this work was carried out.</strong> The modeling work in this paper was carried out by the author with the use of two AI systems, Astra 6.3 (OpenAI) and Claude Fable 5.2 (Anthropic), under the author's direction and step-by-step guidance. The author has read the statements of the results and followed the overall structure of the proofs, but has not checked every argument line by line. The line-by-line verification was delegated to a second AI system, Claude Fable 5.2, which checked the arguments separately and corrected them where needed. The author is responsible for the content and for any errors. Not yet peer reviewed.</p><p>The views expressed are those of the author and do not necessarily represent the views of the IMF, its Executive Board, or IMF management.</p><p>Licence: paper and saved outputs CC BY 4.0; programs MIT.</p>",
+  "keywords": [
+    "Bayesian disagreement",
+    "coherent forecasts",
+    "heterogeneous priors",
+    "common priors",
+    "information design",
+    "finite support"
+  ],
+  "access_right": "open",
+  "language": "eng",
+  "license": "cc-by-4.0",
+  "version": "1.0"
+}

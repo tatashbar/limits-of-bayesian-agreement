@@ -1,0 +1,1006 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.05in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[hidelinks,hyperfootnotes=false,pdftitle={The Limits of Bayesian Agreement: Directed disagreement, heterogeneous priors, and the number of states},pdfauthor={Tohid Atashbar}]{hyperref}
+\usepackage{etoolbox}
+\pdfinfoomitdate=1
+\renewcommand{\baselinestretch}{1.15}
+\AtBeginEnvironment{table}{\renewcommand{\baselinestretch}{1}\selectfont}
+\AtBeginEnvironment{tabular}{\renewcommand{\baselinestretch}{1}\selectfont}
+\makeatletter
+\renewcommand\@biblabel[1]{}
+\renewenvironment{thebibliography}[1]{\section*{References}%
+  \list{}{\usecounter{enumiv}\setlength{\labelwidth}{0pt}\setlength{\labelsep}{0pt}\setlength{\leftmargin}{1.5em}%
+  \setlength{\itemindent}{-1.5em}\setlength{\itemsep}{3pt}\setlength{\parsep}{0pt}}%
+  \sloppy\clubpenalty4000\widowpenalty4000\sfcode`\.=\@m}{\endlist}
+\DeclareRobustCommand\citeauthoryear[2]{#1 (#2}
+\AtBeginDocument{\def\@cite#1#2{#1\if@tempswa, #2\fi)}}
+\makeatother
+\setlength{\emergencystretch}{3em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\co}{\operatorname{conv}}
+\newcommand{\gap}{D_L(G)}
+\newcommand{\supp}{\mathcal N_L(G)}
+\newcommand{\roles}{\mathcal R}
+\newcommand{\Hr}{\mathsf H}
+\newcommand{\Qr}{\mathsf Q}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\step}[1]{\par\smallskip\noindent\emph{Step #1.}\ }
+\title{The Limits of Bayesian Agreement\\[6pt] \large Directed disagreement, heterogeneous priors, and the number of states}
+\author{Tohid Atashbar\thanks{The views expressed in this paper are those of the author and do not necessarily
+represent the views of the IMF, its Executive Board, or IMF management.}}
+\date{Version 1.0, 16 December 2026\\[2pt] \small Not yet peer reviewed}
+\begin{document}
+\maketitle
+\begin{abstract}
+A panel can know that some forecast exceeds another by a specified margin without knowing which comparison holds. We model the admissible comparisons by a directed graph. Each agent reports a posterior probability of the same binary event, and the ratio of any two personal priors is bounded by a finite constant $L$. We find the largest margin that can be guaranteed over priors and information structures and ask how many states a model attaining it requires. A finite-dimensional convex test replaces arbitrary information structures by pairs of states. It yields an optimal model on at most $2(r+s)+3n-3$ states, where $r$ and $s$ count the distinct senders and receivers of comparisons among $n$ agents. For the complete graph and the one-way cycle the value is $L(n-2)/(1+L(n-2))$ for $n\ge4$; the common-prior case $L=1$ of the complete graph, with a model on $2n$ states, is due to Cichomski and Os\k{e}kowski (2024). For every $n\ge22$ the largest minimum number of states over graphs with $n$ agents is exactly $2n$, for every $L$. Small panels behave differently. A directed triangle requires twelve states when $L>1+\sqrt2$, and a five-agent graph requires eleven at $L=100$. The proofs combine the calibration of posteriors with the requirement that each personal prior have total mass one. Whether $4n$ states always suffice is open.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Bayesian disagreement; coherent forecasts; heterogeneous priors; information design; finite support.
+
+\noindent\textbf{JEL codes:} D81, D82, D83.
+
+\section{Introduction}\label{sec:intro}
+
+Suppose a committee releases a single statement about its members' probabilities of a recession: at least one member assigns a probability twenty percentage points above that of a designated comparator. The statement identifies neither forecast nor the pair. If the same member always exceeded the same comparator, a common prior would rule out the statement by iterated expectations. If the pair can change from state to state, the statement can hold in every state, even with a common prior.
+
+Table~\ref{tab:chain} gives the smallest illustration. The event has probability one half. The first and third agents receive no information, and the second learns the outcome. On failure the first forecast exceeds the second by one half; on success the second exceeds the third by one half. A public guarantee that some comparison along the chain $1\to2\to3$ shows a difference of one half therefore holds with probability one, although neither comparison alone holds with probability one. The distinction matters whenever an observer learns an aggregate statement about forecasts rather than the list of forecasts.
+
+\begin{table}[ht]
+\centering
+\caption{The chain example: one common prior, two states}\label{tab:chain}
+\begin{tabular}{@{}cccccccc@{}}
+\toprule
+State & Outcome & Probability & $X_1$ & $X_2$ & $X_3$ & $X_1-X_2$ & $X_2-X_3$\\
+\midrule
+failure & 0 & $1/2$ & $1/2$ & $0$ & $1/2$ & $\mathbf{1/2}$ & $-1/2$\\
+success & 1 & $1/2$ & $1/2$ & $1$ & $1/2$ & $-1/2$ & $\mathbf{1/2}$\\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{.9\linewidth}\small
+Each report is the agent's posterior probability of success. The largest difference along an arrow (bold) is $1/2$ in both states.
+\end{minipage}
+\end{table}
+
+We ask how far this construction can go and how many states it takes to reach the boundary. An arrow of the graph specifies a permissible ordered comparison. It carries no signal and entails no communication. We allow agents to hold different priors, and we bound the factor by which any two priors can differ on any event by a constant $L$. The factor limits the extent to which a guarantee can be sustained by making inconvenient states nearly impossible for selected agents.
+
+Three results organize the paper. First, the largest feasible margin has a finite certificate (Theorem~\ref{thm:main}). Each elementary contribution consists of two states on one comparison together with a vector recording how much correctly directed probability mass the other agents can supply. A separation argument shows that the certificate also covers atomless models. The count of states must include the additional states needed to assign signals, so a count of elementary contributions alone would understate the size of an implementation.
+
+Second, the minimum number of states can substantially exceed twice the number of agents. In the directed triangle, optimality can require two different error levels for each of six roles, which gives twelve states for three agents and one binary event (Theorem~\ref{thm:tri}). A second family gives a five-agent graph that needs eleven states and an explicit criterion for when such graphs need more than $2n$ states (Theorem~\ref{thm:two}).
+
+Third, the minimum number of states in the worst graph with $n$ agents equals $2n$ for every $n\ge22$, uniformly over the prior cap (Theorem~\ref{thm:large}). A large panel can have only two receivers, so an argument for dense graphs alone would miss a persistent difficulty. We first impose equal prior totals only on receivers and then restore the other agents' totals without adding states. A bound on how many second states can carry different reports completes the count.
+
+For the complete graph and a common prior ($L=1$), the value $(n-2)/(n-1)$, $n\ge4$, and a model attaining it on $2n$ states are due to \cite[Theorem~1.3]{co2024}. Theorem~\ref{thm:cycle} gives the value for every $L$ and shows that the one-way cycle, with one arrow per pair of neighbors, attains it; Remark~\ref{rem:co} states the relation.
+
+The number of states measures the size of a joint probability model. It is distinct from the number of signals any one agent observes, the number of public announcements, and the communication required for agreement. It gives a finite search space in principle (Corollary~\ref{cor:decide}); the search over reports and likelihoods can still be difficult.
+
+Section~\ref{sec:lit} places the question in the literature. Section~\ref{sec:model} defines the model and treats stars. Section~\ref{sec:finite} gives the finite test, Section~\ref{sec:prices} the price certificates and cycles, Section~\ref{sec:small} the small panels, and Section~\ref{sec:large} the large-panel result. Section~\ref{sec:interp} interprets the results, Section~\ref{sec:programs} describes the computations, and Section~\ref{sec:limits} states the limits of the results.
+
+\section{Related literature}\label{sec:lit}
+
+\paragraph{Agreement and heterogeneous priors.}
+\cite{aumann} proves that two agents with a common prior whose posteriors for an event are common knowledge have equal posteriors. Quantitative versions relax either common knowledge or the common prior. \cite{ms89} replace common knowledge by common $p$-belief, and \cite{neeman} shows that posteriors which are common $p$-belief differ by at most $1-p$. \cite{hellman} measures the distance of a type space from a common prior in an $L^1$ sense: if this distance is $\eps$, no bet can be common knowledge to give every player an expected gain above $\eps$ times its supremum norm, and with two players commonly known posteriors of an event differ by at most $\eps$. \cite{morris95} discusses the common prior assumption, and \cite{gh} give no-trade results for heterogeneous priors. Our restriction is of a different kind. Every pair of priors satisfies $P_i(A)\le LP_j(A)$ for all events, and the posteriors need not be common knowledge. In our model the event that some admissible comparison exceeds the margin holds almost surely, while the individual posteriors remain private. The chain in the introduction shows which information Aumann's argument would need.
+
+\paragraph{Spread of coherent forecasts.}
+Following \cite{ddm}, a joint law of posteriors for one event obtained from a common prior and some information fields is called coherent. \cite{bpitman} bound the probability that two coherent forecasts differ by at least $1-\delta$. \cite[Theorem~1.1]{bpal} prove that the sharp value is $2\delta/(1+\delta)$ for $0<\delta<1/2$, and laws with two values per forecast attain it. \cite{cp} settle the corresponding question for independent coherent forecasts, and \cite{co2021} give the sharp bound on the expected largest spread among $n$ forecasts. For our objective the closest result is \cite[Theorem~1.3]{co2024}: for $n\ge2$ and $1/2<d\le1$, under a common prior,
+\[
+ \sup P\Bigl(\max_{i<j}|X_i-X_j|\ge d\Bigr)=\min\Bigl\{1,\frac{n(1-d)}{2-d}\Bigr\}.
+\]
+The right side equals one exactly when $d\le(n-2)/(n-1)$. For $n\ge4$ this threshold exceeds $1/2$, so their theorem gives $(n-2)/(n-1)$ as the largest margin that can hold almost surely when all ordered comparisons are admissible and $L=1$. Their sharpness construction attains this margin on $2n$ states arranged in a cycle, and it compares each pair of neighbors in both directions. Theorem~\ref{thm:cycle} coincides with their result for the complete graph at $L=1$. It extends it to every $L\ge1$, to the one-way cycle, which has one arrow per pair of neighbors, and to the exact number of states of that cycle.
+
+\paragraph{Feasible joint posteriors and finite support.}
+For a binary state, a common prior and any number of agents, \cite[Theorem~3]{abst} characterize the feasible joint laws of posteriors by a no-trade condition. \cite{ab24} study feasible distributions in large populations, \cite{abs23} feasibility conditional on the state, and \cite{hst} signals that carry no information about each other. Persuasion of receivers with heterogeneous priors is studied by \cite{ac}, and persuasion with correlation neglect by \cite{lmr}. In our problem the unknown is a joint law supported on a union of directed disagreement regions, and the dual objects are a finite list of role prices and signed weights that enforce the normalization of each prior. On the size of supports, \cite[Theorem~4]{abst} show that for two or more agents there are extreme feasible laws with countably infinite support, \cite{co2025} construct an extreme coherent law of two forecasts with no atoms, and \cite{co2024b} study the finitely supported extreme points. The finite reduction of Section~\ref{sec:finite} therefore does not follow from extremality in a space of coherent laws; it uses the guaranteed margin and the binary outcome.
+
+\section{Model and benchmark cases}\label{sec:model}
+
+\subsection{Definitions}
+
+Let $G=(V,E)$ be a finite directed graph without loops and with at least one edge. A vertex is \emph{active} if it is incident to at least one edge. Isolated vertices play no role (their reports never enter the guarantee), so we drop them; all vertices are active and $n=|V|$. A \emph{sender} has at least one outgoing edge and a \emph{receiver} at least one incoming edge. Write $r$ and $s$ for the numbers of senders and receivers, and $m=r+s-n$ for the number of \emph{mixed} agents, which are both senders and receivers. A sender that is not a receiver is a \emph{pure sender}.
+
+\begin{definition}[Model]\label{def:model}
+Fix $1\le L<\infty$. A \emph{model} for $G$ consists of a measurable space $(\Omega,\mathcal F)$, a measurable outcome $B:\Omega\to\{0,1\}$, a probability measure $P_i$ on $(\Omega,\mathcal F)$ for each $i\in V$ (the personal prior of agent $i$), and measurable reports $X_i:\Omega\to[0,1]$ such that
+\begin{equation}\label{eq:model}
+ P_i(A)\le L\,P_j(A)\quad\text{for all }A\in\mathcal F\text{ and }i,j\in V,\qquad
+ \E_i[B\mid X_i]=X_i\quad P_i\text{-almost surely},
+\end{equation}
+where $\E_i$ is expectation under $P_i$. The first condition is the \emph{cap}; the second is \emph{calibration}. A model is \emph{finite} if $\Omega$ is finite, $\mathcal F$ is the power set and every state $\omega\in\Omega$ has positive probability. A \emph{state} of a finite model specifies the outcome and every report.
+\end{definition}
+
+The cap makes all priors mutually absolutely continuous, so a property holds \emph{almost surely} under one prior exactly when it holds almost surely under every prior; we then say it holds almost surely in the model. For a finite model, positive probability under one prior is positive probability under all, so the definition of a finite model does not depend on the prior used. A posterior obtained from any information field $\mathcal G_i\subseteq\mathcal F$, $X_i=P_i(B=1\mid\mathcal G_i)$, is calibrated by iterated expectations. Conversely, a calibrated report is the posterior of an agent who observes the report. Definition~\ref{def:model} therefore covers arbitrary private information.
+
+\begin{definition}[Value and number of states]\label{def:value}
+The \emph{guaranteed gap} of a model is the largest $d$ such that $\max_{(i,j)\in E}(X_i-X_j)\ge d$ almost surely. The \emph{value} $\gap$ is the supremum of the guaranteed gap over all models for $G$. The \emph{minimum number of states} $\supp$ is the least $|\Omega|$ over finite models whose guaranteed gap equals $\gap$ (it is well defined by Theorem~\ref{thm:main}).
+\end{definition}
+
+By Theorem~\ref{thm:main} the set in the definition of $\supp$ is nonempty. Two states of a finite model with the same outcome and the same reports can be merged: their masses add, and the caps, the normalization, calibration and the gap are unchanged. So we may assume that distinct states differ in the outcome or in some report. 
+
+The priors and the unconditional probabilities of the event are design variables. Fixing the priors, or prescribing the probability of the event, changes the problem.
+
+\begin{lemma}[Reversal]\label{lem:reverse}
+Let $G'$ be $G$ with every edge reversed. Then $D_L(G')=\gap$ and $\mathcal N_L(G')=\supp$.
+\end{lemma}
+\begin{proof}
+Given a model for $G$, keep $\Omega$ and the priors and put $B'=1-B$ and $X'_i=1-X_i$. Calibration holds because $\E_i[1-B\mid X'_i]=1-X_i=X'_i$. For an edge $(i,j)$ of $G$, the reversed edge $(j,i)$ of $G'$ has $X'_j-X'_i=X_i-X_j$. The guaranteed gap and the number of states are unchanged, and the map is its own inverse.
+\end{proof}
+
+By Lemma~\ref{lem:reverse} we may and do assume $r\ge s$ whenever convenient.
+
+\subsection{Stars}
+
+A \emph{star} is a graph with one sender and $a\ge1$ receivers, or its reversal.
+
+\begin{proposition}[Stars]\label{prop:stars}
+For a star with $a$ receivers (or $a$ senders),
+\[
+ \gap=\frac{L\sqrt a-1}{L\sqrt a+1},\qquad \supp\le a+1 .
+\]
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:reverse} it suffices to treat one sender, agent $0$ (the center), with edges to the receivers $1,\dots,a$. Write $X=X_0$, $\mu=P_0(B=1)=\E_0X$, and $\Theta=aL^2$.
+
+\step{1 (upper bound)} Consider a model with guaranteed gap $d>0$ (if $d\le0$ there is nothing to prove, since the claimed value is nonnegative). Almost surely some receiver $j$ has $X_j\le X-d$, so $X\ge d$. Fix $0<\vartheta<d$. Then $X-\vartheta>0$, and on the event $\{B=1\}$ the receiver $j$ with $X_j\le X-d<X-\vartheta$ satisfies
+\[
+ \frac{1-X+\vartheta}{X-\vartheta}\le \frac{1-X_j}{X_j},
+\]
+where $X_j>0$ almost surely on $\{B=1\}$, because $P_j(B=1,X_j=0)=\E_j[X_j\one\{X_j=0\}]=0$ by calibration, and null sets are common. Hence, almost surely,
+\begin{equation}\label{eq:star1}
+ B\,\frac{1-X+\vartheta}{X-\vartheta}\le \sum_{j=1}^a B\,\frac{1-X_j}{X_j}\one\{X_j>0\}.
+\end{equation}
+
+\step{2 (lower side)} Take $P_0$-expectations of the left side of \eqref{eq:star1}. By calibration of $X$ under $P_0$, $\E_0[B\,f(X)]=\E_0[X f(X)]$ for bounded measurable $f$, so
+\[
+ \E_0\Bigl[B\,\frac{1-X+\vartheta}{X-\vartheta}\Bigr]=\E_0\Bigl[\frac{X}{X-\vartheta}\Bigr]-\mu\ \ge\ \frac{\mu}{\mu-\vartheta}-\mu,
+\]
+by Jensen's inequality for the convex function $x\mapsto x/(x-\vartheta)$ on $(\vartheta,1]$ and $\E_0X=\mu$. Note $\mu\ge d>\vartheta$.
+
+\step{3 (upper side)} For each receiver, the cap gives $P_0\le L P_j$, and calibration of $X_j$ under $P_j$ gives
+\[
+ \E_0\Bigl[B\,\tfrac{1-X_j}{X_j}\one\{X_j>0\}\Bigr]\le L\,\E_j\Bigl[X_j\tfrac{1-X_j}{X_j}\one\{X_j>0\}\Bigr]=L\,P_j(B=0,X_j>0),
+\]
+and $L\,P_j(B=0,X_j>0)\le L\,P_j(B=0)\le L^2P_0(B=0)=L^2(1-\mu)$.
+Summing over the $a$ receivers and combining with Step~2,
+\[
+ \frac{\mu}{\mu-\vartheta}-\mu\le \Theta(1-\mu).
+\]
+
+\step{4 (optimizing)} The last inequality is equivalent to $\vartheta\le \mu-\mu/(\mu+\Theta(1-\mu))$, that is,
+\[
+ \vartheta\le f(\mu):=\frac{(\Theta-1)\mu(1-\mu)}{\Theta-(\Theta-1)\mu}.
+\]
+Letting $\vartheta\uparrow d$ gives $d\le f(\mu)$. Put $\varsigma=\sqrt\Theta=L\sqrt a$. The derivative of $f$ has the sign of $\Theta-2\Theta\mu+(\Theta-1)\mu^2$, which vanishes in $(0,1)$ only at $\mu^*=\varsigma/(1+\varsigma)$, where $f$ attains its maximum on $[0,1]$. There $1-\mu^*=1/(1+\varsigma)$ and $\Theta-(\Theta-1)\mu^*=\varsigma$, so $f(\mu^*)=(\Theta-1)/(1+\varsigma)^2=(\varsigma-1)/(\varsigma+1)$. This proves $\gap\le(L\sqrt a-1)/(L\sqrt a+1)$.
+
+\step{5 (construction)} Let $\mu=\varsigma/(1+\varsigma)$. Take $a+1$ states: one failure $\omega_0$ and success states $\omega_1,\dots,\omega_a$. Put $P_0(\omega_0)=1-\mu$ and $P_0(\omega_j)=\mu/a$. The center observes nothing and reports $\mu$. Receiver $j$ has density $L$ relative to $P_0$ at $\omega_0$, density $1/L$ at $\omega_j$ and a constant density $c_\star$ on the other success states; it observes whether the state is in $\{\omega_0,\omega_j\}$. Its report on that set is
+\[
+ \frac{(\mu/a)/L}{(\mu/a)/L+L(1-\mu)}=1-\mu,
+\]
+because $\mu^2/(1-\mu)^2=\varsigma^2=aL^2$; on the other success states its report is $1$. In every state some receiver reports $1-\mu$, so the guaranteed gap is $\mu-(1-\mu)=(\varsigma-1)/(\varsigma+1)$. For $a=1$ the two densities already give total mass $L(1-\mu)+\mu/L=1$. For $a>1$ the residual density is
+\[
+ c_\star=\frac{1+L\sqrt a}{L(1+\sqrt a)},
+\]
+which gives receiver $j$ total mass $L(1-\mu)+\mu/(aL)+(a-1)c_\star\mu/a=1$; and $1-c_\star=(L-1)/(L(1+\sqrt a))\ge0$ and $c_\star-1/L=\sqrt a(L-1)/(L(1+\sqrt a))\ge0$, so $c_\star\in[1/L,1]$. Thus every receiver density lies in $[1/L,L]$, which gives the cap against the center, and on every state two receivers have densities $\{L,L\}$, $\{1/L,c_\star\}$ or $\{c_\star,c_\star\}$, whose ratios are at most $L$ (on the success state of receiver $j$ the density of receiver $k$ relative to receiver $j$ is $Lc_\star\le L$). Calibration of the reports $1$ and $1-\mu$ was shown, and the center's report $\mu$ is its prior probability.
+\end{proof}
+
+\subsection{Benchmarks for graphs that are not stars}
+
+\begin{lemma}[Benchmarks]\label{lem:bench}
+If $G$ is not a star, then $\gap\ge d_0:=\max\{1/2,(L-1)/(L+1)\}$, and $d_0$ is the guaranteed gap of a model on two states.
+\end{lemma}
+
+\begin{proof}
+A graph that is not a star has $r\ge2$ and $s\ge2$, and then it has two edges $(i,j)$ and $(k,\ell)$ with $i\ne k$ and $j\ne\ell$: take edges $(i,j)$ and $(k,\ell)$ with $k\ne i$; if $\ell=j$ for every such choice, every edge from a sender other than $i$ ends at $j$, so a receiver $j'\ne j$ is reached only from $i$, and $(i,j')$, $(k,j)$ is such a pair (rename it $(i,j)$, $(k,\ell)$). Either $j=k$ (a chain $i\to j\to\ell$, possibly with $\ell=i$, a reversal $i\to j\to i$), or $i=\ell$ (a chain $k\to i\to j$), or the four vertices are distinct.
+
+\step{1 (gap $1/2$)} Use a common prior with $P(B=1)=1/2$ and two states. For a chain $i\to j\to\ell$ (including the reversal, where $\ell=i$), agent $j$ observes the outcome and every other agent observes nothing and reports $1/2$; on failure $X_i-X_j=1/2$ and on success $X_j-X_\ell=1/2$, as in Table~\ref{tab:chain}. For distinct vertices, agents $i$ and $\ell$ observe the outcome and the others report $1/2$; on failure $X_k-X_\ell=1/2$ and on success $X_i-X_j=1/2$.
+
+\step{2 (gap $(L-1)/(L+1)$)} On one edge $(i,j)$ take two states, success and failure. Agent $i$ has prior probability $L/(1+L)$ of success, agent $j$ has $1/(1+L)$, and every other agent copies one of these two priors. Nobody observes anything. The two priors differ by the factor $L$ on each state, and $X_i-X_j=(L-1)/(L+1)$ in both states.
+\end{proof}
+
+\begin{remark}
+The benchmark $d_0$ is not always the best two-state gap. If $G$ contains a chain $i\to j\to\ell$ of three distinct agents, let agent $j$ observe the outcome and have prior probability $1/2$ of success, let agent $i$ and every agent outside the chain observe nothing and have prior probability $L/(1+L)$, and let agent $\ell$ observe nothing and have prior probability $1/(1+L)$. The caps hold, and the gap is $L/(1+L)$ on both states: on a failure $X_i-X_j=L/(1+L)$ and on a success $X_j-X_\ell=L/(1+L)$. The arguments below need only the weaker bound $d_0$.
+\end{remark}
+
+For a graph that is not a star it therefore suffices to study targets $d>d_0$. Throughout we write
+\[
+ w=1-d,\qquad q(t)=\frac{t}{1-t}\quad(0\le t<1).
+\]
+For $d>d_0$ we have $w<1/2$ and $w<2/(L+1)$.
+
+\section{A finite feasibility test}\label{sec:finite}
+
+\subsection{Roles, labels and columns}
+
+\begin{definition}[Roles, labels, traversals]\label{def:roles}
+Each sender $i$ has a \emph{high role} $\Hr_i$ and each receiver $j$ a \emph{low role} $\Qr_j$. The set of roles is $\roles$, with $|\roles|=r+s$; the two roles of a mixed agent are of opposite \emph{kinds}. Each edge $(i,j)$ \emph{links} the roles $\Hr_i$ and $\Qr_j$. A \emph{traversal} $u\to v$ is an ordered pair of linked roles; its \emph{starting vertex} is the vertex of $u$ and its \emph{partner vertex} the vertex of $v$. The \emph{omitted roles} of $u\to v$ are the roles of the kind of $v$ at vertices other than the starting and the partner vertex. A high role is \emph{wrong} on a failure and \emph{correct} on a success; a low role is wrong on a success and correct on a failure. A report $x$ of an agent acting in a high role has \emph{label} $1-x$; in a low role, label $x$. At a target $d$, a report of agent $\ell$ is \emph{active} in a role of $\ell$ if it lies in the range of that role: $[d,1]$ for a high role and $[0,w]$ for a low role.
+\end{definition}
+
+At a target $d>d_0$, only reports in $[d,1]$ (labels in $[0,w]$ for a high role) can serve as the larger side of a witnessing comparison, and only reports in $[0,w]$ (labels in $[0,w]$ for a low role) as the smaller side. These two report ranges are disjoint because $w<1/2<d$, so a mixed agent acts in at most one role in any state. If $(i,j)$ witnesses the gap at a failure, the wrong role is $\Hr_i$; at a success it is $\Qr_j$. A witnessing comparison is thus a traversal from its wrong role to its correct role, and the two labels $t$ (wrong role) and $h$ (correct role) satisfy $t+h=1-(X_i-X_j)\le w$.
+
+\begin{definition}[Anchored vectors]\label{def:anchored}
+A vector $a\in\R^V$ is \emph{anchored at} $i$ if $a_i=1$, $a_\ell\ge0$ and $a_\ell\le L a_k$ for all $\ell,k\in V$. The set $A_i$ of such vectors is compact, and every $a\in A_i$ has $a_\ell\in[1/L,L]$.
+\end{definition}
+
+An anchored vector records the personal masses of all agents on one state relative to the mass of agent $i$. For a traversal $u\to v$ from vertex $i$ to vertex $j$ and $a\in A_i$, let $O_{uv}(a)\in\R^{\roles}$ have entry $a_\ell$ at every omitted role of $u\to v$, located at vertex $\ell$, and zero elsewhere. These are the agents that can supply correctly directed mass on a state where $u$ is wrong.
+
+\begin{definition}[Columns]\label{def:column}
+Fix $d\in(d_0,1]$. A \emph{column} is determined by a traversal $u\to v$ from $i$ to $j$, a label $t\in[0,w]$ and vectors $a\in A_i$, $a'\in A_j$. Put $h=w-t$, $b=a_j$, $b'=a'_i$ and
+\begin{align*}
+ \varphi&=t(1-h),\qquad \psi=b\,t\,h,\qquad \Gamma=(1-t)(1-h)-bb'\,t\,h,\\
+ Y&=\varphi\,O_{uv}(a)+\psi\,O_{vu}(a')\in\R^{\roles},\qquad \Pi=\varphi\,a+\psi\,a'\in\R^V,\\
+ \chi&=\bigl(Y-\Gamma e_u,\ (\Pi_\ell-\Pi_{\ell_0})_{\ell\ne\ell_0}\bigr)\in\R^{\roles}\times\R^{V\setminus\{\ell_0\}},
+\end{align*}
+where $e_u$ is the unit vector of role $u$ and $\ell_0\in V$ is a fixed reference agent. Let $\mathcal K_d$ be the set of all columns.
+\end{definition}
+
+A column describes two states. On the first state $u$ is wrong with label $t$, $v$ is correct with label $h$, and the agents have personal masses $\varphi a$. On the second state the outcome is switched, $v$ is wrong with label $h$, $u$ is correct with label $t$, and the masses are $\psi a'$. The number $\Gamma$ is the additional correctly directed mass that role $u$ needs from other states, $Y$ is the correctly directed mass that the two states offer to other roles, and $\Pi$ records the total personal masses of the agents on the two states. Table~\ref{tab:notation} collects the symbols.
+
+\begin{table}[ht]
+\centering
+\caption{Main symbols}\label{tab:notation}
+\begin{tabular}{@{}lp{.72\linewidth}@{}}
+\toprule
+Symbol & Meaning\\
+\midrule
+$n,r,s,m$ & agents, senders, receivers, mixed agents ($m=r+s-n$)\\
+$\roles$, $\Hr_i$, $\Qr_j$ & role set, high role of sender $i$, low role of receiver $j$\\
+$d,\ w,\ d_0$ & target gap, $w=1-d$, benchmark $\max\{1/2,(L-1)/(L+1)\}$\\
+$q(t)$ & odds $t/(1-t)$\\
+$t,\ h$ & labels of the wrong and the correct role of a column, $h=w-t$\\
+$a,a';\ b,b'$ & anchored mass vectors of the two states; $b=a_j$, $b'=a'_i$\\
+$\varphi,\psi,\Gamma$ & weights of the two states and request of a column\\
+$Y,\ \Pi,\ \chi,\ \mathcal K_d$ & supply vector, personal-mass vector, column, set of columns\\
+$z,\ \lambda$ & role prices, signed agent weights (separation)\\
+$\hat C_u,\ U_u$ & restored price and score function of role $u$ (Section~\ref{sec:finite})\\
+$\nu,\ \nu_0$ & number of columns and of distinct starting roles of a representation\\
+$c_{uv},\ C_u,\ k_0,\ K,\ d_e$ & price sums, spectral radius, $K=k_0^2$, endpoint value (Section~\ref{sec:prices})\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{lemma}[Positive requests]\label{lem:gamma}
+For $d_0<d\le1$ every column has $\Gamma\ge d-(L^2-1)w^2/4=(1-(L+1)w/2)(1+(L-1)w/2)>0$.
+\end{lemma}
+\begin{proof}
+Since $t+h=w$, $(1-t)(1-h)=1-w+th=d+th$, so $\Gamma=d+(1-bb')th$. Anchoring gives $b=a_j\le L a_i=L$ and $b'=a'_i\le L$, so $bb'\le L^2$, and $th\le w^2/4$. Hence $\Gamma\ge d-(L^2-1)w^2/4$. Expanding the product gives the identity. Both factors are positive because $w<2/(L+1)$ for $d>(L-1)/(L+1)$.
+\end{proof}
+
+\begin{lemma}[Pool identities]\label{lem:pools}
+For a column with $t>0$,
+\[
+ \frac{\varphi}{\varphi+b'\psi+\Gamma}=t,\qquad \frac{\psi}{\psi+b\varphi}=h\quad\text{if }\psi+b\varphi>0.
+\]
+\end{lemma}
+\begin{proof}
+By the definition of $\Gamma$, $\varphi+b'\psi+\Gamma=t(1-h)+bb'th+(1-t)(1-h)-bb'th=1-h$, and $\varphi/(1-h)=t$. Also $\psi+b\varphi=bth+bt(1-h)=bt$, and $\psi/(bt)=h$.
+\end{proof}
+
+In words: in agent $i$'s measure, the pool of role $u$ at label $t$ receives wrong mass $\varphi$ from the first state, correct mass $b'\psi$ from the second state and correct mass $\Gamma$ from elsewhere, and its wrong fraction is $t$; in agent $j$'s measure, the pool of role $v$ at label $h$ receives wrong mass $\psi$ and correct mass $b\varphi$.
+
+\subsection{The test}
+
+\begin{theorem}[Feasibility and attainment]\label{thm:main}
+Let $G$ be a graph that is not a star and $d_0<d\le1$. A guaranteed gap of at least $d$ is attained by some model if and only if $0\in\co\mathcal K_d$. For every graph $G$ the value $\gap$ is attained by a finite model, and
+\[
+ \supp\le 2(r+s)+3n-3\le 7n-3 .
+\]
+\end{theorem}
+
+The proof of the equivalence uses only $d>d_0$; the assumption that $G$ is not a star ensures that the value lies in this range.
+
+The proof occupies Lemmas~\ref{lem:construct}--\ref{lem:count}.
+
+\begin{lemma}[From a representation to a model]\label{lem:construct}
+Let $d_0<d\le1$. If $0=\sum_{c=1}^{\nu}\theta_c\chi_c$ with columns $\chi_c\in\mathcal K_d$ and weights $\theta_c>0$ summing to one, then there is a finite model with guaranteed gap at least $d$.
+\end{lemma}
+
+\begin{proof}
+\step{1 (states)} For each column $c$ with $t_c>0$, create its first state with personal masses $\theta_c\varphi_c a_c$ and its second state with masses $\theta_c\psi_c a'_c$ (omit the second state if $\psi_c=0$). The outcome of the first state is failure if $u_c$ is a high role and success if it is a low role; the second state has the other outcome. On the first state the starting agent reports label $t_c$ in role $u_c$ and the partner reports label $h_c$ in role $v_c$; on the second state the same agents report the same labels. Columns with $t_c=0$ create no states.
+
+\step{2 (requests and supplies)} Role $u$ requests $\sum_{c:u_c=u}\theta_c\Gamma_c$ units of correct mass, split into requests by column, each with the label $t_c$ of its column. Each state offers its omitted agents: on the first state of column $c$, the agent $\ell$ at an omitted role of $u_c\to v_c$ offers mass $\theta_c\varphi_c(a_c)_\ell$ to that role, and on the second state similarly with $\psi_c a'_c$. The role coordinates of $\sum_c\theta_c\chi_c=0$ say that, for every role, the total offered equals the total requested.
+
+\step{3 (assignment)} For every role, line up the offered masses and the requests and assign them in order; where a request boundary falls inside the mass of one state, split that state into two states, dividing the masses of all agents proportionally and keeping all outcomes and previously assigned reports. An agent who supplies a request reports, on the assigned part, the label of that request in the omitted role (a correct report). Every agent has at most one role of a given kind, and on a given outcome only the role of the correct kind is supplied, so each agent receives at most one report per state. All remaining agents report the correct certainty: $0$ on a failure and $1$ on a success.
+
+\step{4 (calibration)} Fix an agent and a report value. If the value is a certainty, the pool contains only states of the matching outcome, so it is calibrated. Otherwise the report has a label $t>0$ in some role $u$ of the agent, and the pool is the union over columns $c$ with this role and label of: the wrong mass on the first states (starting role) or second states (partner role), the correct mass on the other state of the column, and the correct mass assigned to the request of the column. By Lemma~\ref{lem:pools}, scaled by $\theta_c$, each such piece has wrong fraction $t$; hence the union has wrong fraction $t$. For a high role this means $P(B=0\mid X=1-t)=t$, and for a low role $P(B=1\mid X=t)=t$; both are calibration. Equal reports arising from different roles cannot occur, since the report ranges of the two kinds are disjoint.
+
+\step{5 (normalization)} The last $n-1$ coordinates of $\sum_c\theta_c\chi_c=0$ say that all agents have the same total mass $T$, where agent $\ell$ has total $\sum_c\theta_c\Pi_{c,\ell}$. This total is positive: if every column with positive weight had $t_c=0$, the role coordinates would read $-\sum_c\theta_c d\,e_{u_c}=0$, which is impossible; and a column with $t_c>0$ gives every agent mass $\theta_c\varphi_c(a_c)_\ell\ge\theta_c t_c(1-w)/L>0$. Divide all masses by $T$. On every state the masses are proportional to an anchored vector, so all pairwise ratios are at most $L$; proportional splitting and the common normalization preserve this, and summing over states gives the cap for every event.
+
+\step{6 (guarantee)} On the first state of a column with high starting role, $X_i-X_j=(1-t)-h=d$; with low starting role, the edge $(j,i)$ gives $X_j-X_i=(1-h)-t=d$. The second state has the same reports for $i$ and $j$. Splitting preserves reports.
+\end{proof}
+
+\begin{lemma}[Separation]\label{lem:separate}
+Let $d_0<d\le1$. If some model has guaranteed gap at least $d$, then $0\in\co\mathcal K_d$. The model need not be finite or discrete.
+\end{lemma}
+
+\begin{proof}
+\step{1 (separating prices)} The set $\mathcal K_d$ is the continuous image of a compact set, so $\co\mathcal K_d$ is compact. Suppose $0\notin\co\mathcal K_d$. Strict separation gives a vector $(z,\lambda')$ and $\eps>0$ with $\chi\cdot(z,\lambda')\le-\eps$ for every column. Put $\lambda_\ell=\lambda'_\ell$ for $\ell\ne\ell_0$ and $\lambda_{\ell_0}=-\sum_{\ell\ne\ell_0}\lambda'_\ell$, so that $\sum_\ell\lambda_\ell=0$ and $(\Pi_\ell-\Pi_{\ell_0})_\ell\cdot\lambda'=\Pi\cdot\lambda$. Then for every column
+\begin{equation}\label{eq:sep}
+ Y\cdot z+\Pi\cdot\lambda\le\Gamma z_u-\eps .
+\end{equation}
+A column with $t=0$ has $\varphi=\psi=0$ and $\Gamma=d$, so \eqref{eq:sep} gives $z_u\ge\eps/d>0$ for every role $u$.
+
+\step{2 (restored prices)} For a traversal $u\to v$ from $i$ to $j$ and $a\in A_i$ put $c_{uv}(a)=O_{uv}(a)\cdot z+a\cdot\lambda$ and
+\[
+ \hat C_u=\max_{a\in A_i}\{c_{uv}(a)+a_j z_v\}.
+\]
+The expression in braces equals $\sum_{\ell\ne i}a_\ell z_{\bar u(\ell)}+a\cdot\lambda$, where $\bar u(\ell)$ is the role of agent $\ell$ of the kind opposite to $u$ (with $z_{\bar u(\ell)}=0$ if $\ell$ has no such role). It depends on $u$ but not on $v$, so $\hat C_u$ is well defined. Taking $a=\one$ gives $\hat C_u\ge\sum_{\ell\ne i}z_{\bar u(\ell)}\ge0$, since $z>0$ and $\sum\lambda_\ell=0$.
+
+\step{3 (the price inequality)} Write \eqref{eq:sep} out. Since $Y\cdot z+\Pi\cdot\lambda=\varphi c_{uv}(a)+\psi c_{vu}(a')$ and $\Gamma=(1-t)(1-h)-bb'th$,
+\[
+ t(1-h)c_{uv}(a)+b\,th\,\bigl[c_{vu}(a')+b'z_u\bigr]\le(1-t)(1-h)z_u-\eps .
+\]
+Maximize over $a'\in A_j$: the bracket becomes $\hat C_v$. Divide by $(1-t)(1-h)\le1$:
+\begin{equation}\label{eq:priceineq}
+ q(t)\bigl[c_{uv}(a)+b\,q(w-t)\hat C_v\bigr]\le z_u-\eps\qquad(0\le t\le w,\ a\in A_i).
+\end{equation}
+Let $\gamma=\eps/(1+L)$. Since $q(t)\le1$, $q(w-t)\le1$ and $b\le L$ for $t\le w<1/2$, \eqref{eq:priceineq} implies
+\begin{equation}\label{eq:priceineq2}
+ q(t)\bigl[c_{uv}(a)+\gamma+b\,q(w-t)(\hat C_v+\gamma)\bigr]<z_u .
+\end{equation}
+
+\step{4 (score functions)} Define $U_u(t)=\min\{z_u,\ q(t)(\hat C_u+\gamma)\}$ for $0\le t\le w$. We claim that for $0<t\le w$, $0\le h\le w-t$ and $a\in A_i$,
+\begin{equation}\label{eq:score}
+ \frac{U_u(t)}{q(t)}\ \ge\ c_{uv}(a)+\gamma+b\,U_v(h).
+\end{equation}
+If $U_u(t)=z_u$, then by \eqref{eq:priceineq2}, $z_u/q(t)>c_{uv}(a)+\gamma+b\,q(w-t)(\hat C_v+\gamma)\ge c_{uv}(a)+\gamma+b\,U_v(h)$, because $U_v(h)\le q(h)(\hat C_v+\gamma)\le q(w-t)(\hat C_v+\gamma)$. If $U_u(t)=q(t)(\hat C_u+\gamma)$, then $U_u(t)/q(t)=\hat C_u+\gamma\ge c_{uv}(a)+a_jz_v+\gamma\ge c_{uv}(a)+\gamma+bU_v(h)$, because $U_v(h)\le z_v$.
+
+\step{5 (scores)} For each agent $\ell$ define a score $\sigma_\ell$ as a function of $(X_\ell,B)$. If $\ell$ is a sender and $X_\ell\in[d,1)$, let $t=1-X_\ell$ and set $\sigma_\ell=-U_{\Hr_\ell}(t)$ on a success and $U_{\Hr_\ell}(t)/q(t)$ on a failure. If $\ell$ is a receiver and $X_\ell\in(0,w]$, let $t=X_\ell$ and set $\sigma_\ell=-U_{\Qr_\ell}(t)$ on a failure and $U_{\Qr_\ell}(t)/q(t)$ on a success. Otherwise $\sigma_\ell=0$. The two ranges are disjoint, the scores are bounded (by $\max_u\hat C_u+\gamma$), and calibration gives $\E_\ell[\sigma_\ell\mid X_\ell]=-U(1-t)+(U/q(t))\,t=0$, so $\E_\ell\sigma_\ell=0$.
+
+\step{6 (pointwise inequality)} Let $\bar P=\frac1n\sum_\ell P_\ell$ and let $\xi_\ell=dP_\ell/d\bar P$. The cap gives $\xi_\ell\le L\xi_k$ almost surely for all $\ell,k$, and hence $\xi_\ell\ge1/L$. Fix an ordering of the edges and, at almost every point, let $(i',j')$ be the first edge with $X_{i'}-X_{j'}\ge d$. Let $u\to v$ be the traversal from its wrong role to its correct role, $i$ the starting and $j$ the partner vertex, and let $t,h$ be the labels; then $t+h\le w$. A wrong certainty is null ($P_\ell(B=0,X_\ell=1)=P_\ell(B=1,X_\ell=0)=0$ by calibration), so $t>0$ almost surely. Put $a_\ell=\xi_\ell/\xi_i$, which lies in $A_i$ and is a measurable function of the point. The starting agent has score $U_u(t)/q(t)$. The partner is correct with label $h$ and has score $-U_v(h)$ (or $0\ge-U_v(0)$ at certainty). An agent $\ell\notin\{i,j\}$ has score at least $-z$ at its omitted role, if it has one, and at least $0$ otherwise, since a wrong report has a nonnegative score. Hence, by \eqref{eq:score},
+\[
+ \sum_\ell\xi_\ell\sigma_\ell\ \ge\ \xi_i\Bigl[\frac{U_u(t)}{q(t)}-bU_v(h)-O_{uv}(a)\cdot z\Bigr]\ \ge\ \xi_i\bigl[a\cdot\lambda+\gamma\bigr]=\sum_\ell\xi_\ell\lambda_\ell+\gamma\xi_i .
+\]
+
+\step{7 (contradiction)} Integrate against $\bar P$. The left side gives $\sum_\ell\E_\ell\sigma_\ell=0$. The right side gives $\sum_\ell\lambda_\ell+\gamma\int\xi_i\,d\bar P\ge0+\gamma/L>0$. This contradiction proves $0\in\co\mathcal K_d$.
+\end{proof}
+
+\begin{lemma}[Attainment]\label{lem:attain}
+For every graph the value $\gap$ is attained by a finite model, and if $G$ is not a star and $\gap>d_0$, then $d_0<\gap<1$ and $0\in\co\mathcal K_{\gap}$.
+\end{lemma}
+
+\begin{proof}
+For stars Proposition~\ref{prop:stars} gives the claim. Let $G$ not be a star. If $\gap=d_0$, Lemma~\ref{lem:bench} attains it on two states. Suppose $\gap>d_0$ and fix $d_1\in(d_0,\gap)$. Write labels as $t=wx$ with $x\in[0,1]$. Then a column is a continuous function of $(d,x,a,a')$ and the traversal, on the compact set $[d_1,1]\times[0,1]\times A_i\times A_j$. By Carath\'eodory's theorem, $0\in\co\mathcal K_d$ holds exactly when zero is a convex combination of $|\roles|+n$ columns, and a limit of such combinations (along a convergent subsequence of their parameters and weights) is again one. Hence the set of $d\in[d_1,1]$ with $0\in\co\mathcal K_d$ is closed. At $d=1$ we have $w=0$, every column equals $(-e_u,0)$ and zero is not in the hull. By Lemmas~\ref{lem:construct} and~\ref{lem:separate}, this closed set is the set of feasible targets in $[d_1,1]$; its supremum $\gap$ is therefore attained, is below one, and Lemma~\ref{lem:construct} gives a finite model.
+\end{proof}
+
+\begin{lemma}[Counting states]\label{lem:count}
+For every graph, $\supp\le2|\roles|+3n-3$.
+\end{lemma}
+
+\begin{proof}
+For a star, $a+1\le2|\roles|+3n-3$ with $|\roles|=a+1$, $n=a+1$. If $\gap=d_0$, two states suffice. Suppose $G$ is not a star and $d^*=\gap>d_0$.
+
+\step{1 (a minimal representation)} Choose a representation $0=\sum_{c=1}^\nu\theta_c\chi_c$ at $d^*$ with the least number $\nu$ of columns, and let $\nu_0$ be the number of distinct starting roles among them. A role that is never a starting role has a nonnegative coordinate in every column (it is only supplied), and these coordinates sum to zero with positive weights; so every column has a zero coordinate at that role. The columns therefore lie in a subspace $W$ of dimension at most $\nu_0+n-1$. By minimality the columns are affinely independent, so $\nu\le\nu_0+n$.
+
+\step{2 (strict count)} Suppose $\nu=\nu_0+n$. Then the columns are the vertices of a simplex of full dimension in $W$, and zero is in its interior because all weights are positive. Increase $d$ slightly, keeping the traversals, the normalized labels $x_c=t_c/w$ and the vectors $a_c,a'_c$ fixed. The weights $\varphi_c=wx_c(1-w(1-x_c))$ and $\psi_c=b_cw^2x_c(1-x_c)$ keep their zero patterns, so the columns stay in $W$; they move continuously, so for $d$ close to $d^*$ they still span a simplex of full dimension in $W$ containing zero in its interior. Then $0\in\co\mathcal K_d$ for some $d>d^*$, contradicting optimality (Lemma~\ref{lem:construct}). Hence $\nu\le\nu_0+n-1$.
+
+\step{3 (states)} Lemma~\ref{lem:construct} first creates at most $2\nu$ states. In Step~3 of its proof, a role with $\varrho$ requests needs at most $\varrho-1$ cuts, and each cut splits one state into two, even if earlier roles have already split states. Summing over roles adds at most $\nu-\nu_0$ states. Hence
+\[
+ \supp\le2\nu+(\nu-\nu_0)=3\nu-\nu_0\le2\nu_0+3n-3\le2|\roles|+3n-3. \qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Lemmas~\ref{lem:construct} and~\ref{lem:separate} give the equivalence, Lemma~\ref{lem:attain} attainment, and Lemma~\ref{lem:count} the count, with $|\roles|=r+s\le2n$.
+\end{proof}
+
+\begin{corollary}[A finite decision problem]\label{cor:decide}
+For fixed $G$ and real algebraic $L$, the value $\gap$ is a real algebraic number, and $\supp$ can be computed by real quantifier elimination.
+\end{corollary}
+
+\begin{proof}
+For each $N\le 2(r+s)+3n-3$, a finite model on $N$ states is described by real variables: an outcome in $\{0,1\}$ per state (finitely many choices), a nonnegative mass vector of total one per agent, and a report per agent and state. The cap is a set of polynomial inequalities, positivity of states is strict positivity of the masses, and calibration says that for every agent and state $\omega$, $\sum_{\omega':X_i(\omega')=X_i(\omega)}P_i(\omega')(B(\omega')-X_i(\omega))=0$, a first-order formula in these variables. The guarantee is a disjunction over edges of polynomial inequalities in every state. Hence the set of $d$ attained by some model on at most $N$ states is semialgebraic with algebraic parameters. By Theorem~\ref{thm:main} the value is the largest element of this set for $N=2(r+s)+3n-3$, so it is algebraic. Deciding, for $N=1,2,\dots$ in turn, whether a model on $N$ states attains this value is a sentence of the first-order theory of the reals, which is decidable.
+\end{proof}
+
+This is an existence and decidability result. It does not give an efficient general algorithm.
+
+\section{Prices, endpoint allocations and cycles}\label{sec:prices}
+
+In this section the signed agent weights are zero and all densities are at their extremes. For positive role prices $z\in\R^{\roles}$ and a traversal $u\to v$ from $i$ to $j$, let $c_{uv}$ be the sum of the prices of the omitted roles of $u\to v$, and let $C_u=c_{uv}+z_v$. As in Step~2 of Lemma~\ref{lem:separate}, $C_u$ is the sum of the prices of all roles of the kind opposite to $u$ at vertices other than $i$, so it does not depend on $v$.
+
+\begin{definition}[Capped labels]\label{def:capped}
+Given $z$ and $d$, let $V_u(t)=\min\{z_u,\ Lq(t)C_u\}$ for $0\le t\le w$. A label $t$ of role $u$ is \emph{capped} if $V_u(t)=z_u$, that is, if $Lq(t)C_u\ge z_u$.
+\end{definition}
+
+Whether a label is capped depends only on the role and the value of the label. The function $V_u$ plays the role of the score function $U_u$ of Section~\ref{sec:finite}. With zero signed weights, the maximum over anchored vectors in Step~2 of Lemma~\ref{lem:separate} takes every other density equal to $L$, so the restored price $\hat C_u$ equals $LC_u$; condition~\eqref{eq:test} below is the weak form of \eqref{eq:priceineq} with these densities. For positive prices, $C_u\ge z_v>0$ for every role.
+
+\begin{lemma}[A price certificate]\label{lem:cert}
+Let $d>1/2$, let $z>0$, and suppose that for every traversal $u\to v$
+\begin{equation}\label{eq:test}
+ Lq(t)\bigl\{c_{uv}+Lq(w-t)C_v\bigr\}\le z_u,\qquad 0\le t\le w.
+\end{equation}
+Then $\gap\le d$. Moreover, every finite model with guaranteed gap $d$ has the following properties.
+\begin{enumerate}
+\item[(a)] Each state has exactly one wrong report in an active range (a report in $[d,1)$ of a sender on a failure or in $(0,w]$ of a receiver on a success).
+\item[(b)] On each state, let $u\to v$ be the traversal of the witnessing comparison from the wrong role. Every agent other than the two endpoints that has a role of the partner's kind (an omitted role of $u\to v$) reports in that role, correctly, at a capped label, and its mass is exactly $L$ times the mass of the wrong agent.
+\item[(c)] If the wrong label $t$ is capped, then the partner label is $w-t$ and \eqref{eq:test} holds with equality at $t$.
+\item[(d)] If the wrong label is not capped, then the partner reports a capped correct label.
+\item[(e)] For every role, every label $t\in(0,w]$ that occurs correctly also occurs wrongly, and conversely.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\step{1 (scores)} With $V_u$ as in Definition~\ref{def:capped}, define scores $\sigma_\ell$ exactly as in Step~5 of Lemma~\ref{lem:separate}, with $V$ in place of $U$; they have zero expectation under each agent's prior. For $0<t\le w$ and $0\le h\le w-t$, both branches of the minimum give
+\begin{equation}\label{eq:score2}
+ \frac{V_u(t)}{q(t)}\ \ge\ L\bigl(c_{uv}+V_v(h)\bigr).
+\end{equation}
+In the capped branch, $z_u/q(t)\ge Lc_{uv}+L\cdot Lq(w-t)C_v\ge Lc_{uv}+LV_v(h)$ by \eqref{eq:test} and $V_v(h)\le Lq(h)C_v$. In the other branch, $LC_u=L(c_{uv}+z_v)\ge L(c_{uv}+V_v(h))$.
+
+\step{2 (pointwise sum)} With densities $\xi_\ell$ and the measurable choice of a witnessing traversal as in Step~6 of Lemma~\ref{lem:separate}, the partner density is at most $L\xi_i$, each omitted agent has density at most $L\xi_i$ and score at least $-z$ at its omitted role, and every other score is nonnegative. By \eqref{eq:score2},
+\begin{equation}\label{eq:pointwise}
+ \sum_\ell\xi_\ell\sigma_\ell\ \ge\ \xi_i\Bigl[\frac{V_u(t)}{q(t)}-LV_v(h)-Lc_{uv}\Bigr]\ \ge\ 0 .
+\end{equation}
+The left side integrates to zero, so equality holds almost surely in \eqref{eq:pointwise} and in every inequality used to derive it.
+
+\step{3 ($\gap\le d$)} Suppose a model has guaranteed gap $d'>d$, and put $w'=1-d'$. Then the witnessing labels satisfy $t+h\le w'$, so $h<w-t$ at almost every point. If the wrong label is capped, then $V_v(h)\le Lq(h)C_v<Lq(w-t)C_v$ because $C_v>0$, so \eqref{eq:pointwise} is strict. Hence capped wrong witnesses occur with probability zero. A wrong report in an active range by an agent other than the witness adds a positive score, so it also occurs with probability zero. If the wrong witness label is not capped, equality in \eqref{eq:score2} forces $V_v(h)=z_v$, so the partner reports a capped correct label; such labels satisfy $Lq(h)C_v\ge z_v$ and are bounded away from zero. These correct capped occurrences have positive probability for some agent and role, because the roles are finitely many. By calibration, a report with label $h>0$ is wrong with conditional probability $h$, so capped labels also occur wrongly with positive probability. Such a wrong report is active, so by the second null statement it is almost surely the witness of its state, and it is capped, which contradicts the first null statement. Hence $\gap\le d$.
+
+\step{4 (properties of finite models)} In a finite model with gap exactly $d$ every state has positive probability, so equality holds at every state. A second wrong report in an active range adds a positive score, which gives (a). Equality for an omitted agent requires score exactly $-z$ at its role (a capped correct label; certainty gives score zero, which is larger because $z>0$) and density exactly $L\xi_i$, which gives (b). In the capped branch, equality in $Lq(w-t)C_v\ge V_v(h)$ with $C_v>0$ requires $h=w-t$, and equality in \eqref{eq:test}, which gives (c). In the uncapped branch, equality requires $V_v(h)=z_v$, which gives (d). Finally a report with label $t\in(0,w]$ is wrong with conditional probability $t\in(0,1)$, which gives (e).
+\end{proof}
+
+For each role choose one linked role as its neighbor. The resulting \emph{policy matrix} is the $\roles\times\roles$ matrix whose row $u$ is the indicator of the omitted roles of the traversal from $u$ to its neighbor. Let $k_0$ be the largest spectral radius over the finitely many policy matrices, $K=k_0^2$, and $d_e=Lk_0/(1+Lk_0)$.
+
+\begin{proposition}[Endpoint construction]\label{prop:end}
+Suppose $k_0>1$, so that $d_e>1/2$. The gap $d_e$ is the guaranteed gap of a finite model on at most $|\roles|$ states. It equals $\gap$ if some positive prices satisfy
+\begin{equation}\label{eq:endpoint}
+ c_{uv}\le k_0z_u,\qquad C_v\le(k_0+1/L)^2z_u
+\end{equation}
+for every traversal $u\to v$.
+\end{proposition}
+
+\begin{proof}
+Let $w=1-d_e=1/(1+Lk_0)$, so that $Lq(w)=1/k_0$.
+
+\step{1 (states)} Take a policy matrix $\mathsf A$ with spectral radius $k_0$ and a nonnegative left eigenvector $\pi$, $\pi\mathsf A=k_0\pi$, with entries summing to one (Perron--Frobenius). For each role $u$ with $\pi_u>0$ create one state of base mass $\pi_u$. In it the role $u$ is wrong with label $w$, its neighbor is correct with certainty, and every omitted role is correct with label $w$. All other agents report the correct certainty. The outcome is failure if $u$ is high and success if $u$ is low. The guaranteed gap is $1-w=d_e$ on every state.
+
+\step{2 (calibration)} Here and below, the \emph{base mass} of a state is a reference mass, an agent's \emph{density} on the state is its mass divided by the base mass, and its \emph{deficit} measures how far its total falls below $L$ times the total base mass. Give the wrong agent density one relative to the base mass and every omitted agent density $L$. By the eigenvector equation, the total base mass of the states in which role $u'$ is omitted is $\sum_u\pi_u\mathsf A_{uu'}=k_0\pi_{u'}$. In the owner's measure, the pool of $u'$ at label $w$ has wrong mass $\pi_{u'}$ and correct mass $Lk_0\pi_{u'}$, so its wrong fraction is $1/(1+Lk_0)=w$. Certainties are calibrated whatever their densities.
+
+\step{3 (normalization)} Let $p_i$ be the total base mass of the states in which agent $i$ is wrong. Agent $i$ is omitted on states of total base mass $k_0p_i$, and these two sets of states are disjoint, so $(1+k_0)p_i\le1$. On the remaining states give agent $i$ density $L-(L-1)\upsilon$ with $\upsilon\in[0,1]$. Its total mass is then $L-(L-1)D_i$, where $D_i$ (the deficit in units of $L-1$) can take any value in $[p_i,\,1-k_0p_i]$. These intervals all contain $1/(1+k_0)$, because $(1+k_0)p_i\le1$. Choose $D_i=1/(1+k_0)$ for all agents; then all totals equal $L-(L-1)/(1+k_0)$. (Steps 1 to 3 use only $k_0>0$; the hypothesis $k_0>1$ is used in Step~4.) All densities lie in $[1,L]$ relative to the base mass, so the cap holds. Divide by the common total. (At $L=1$ all densities are one.)
+
+\step{4 (optimality)} Assume \eqref{eq:endpoint}. Since $d_e>1/2$, it suffices by Lemma~\ref{lem:cert} to verify \eqref{eq:test} at $w$. By the first inequality in \eqref{eq:endpoint} and $Lk_0=1/q(w)$, $Lq(t)c_{uv}\le z_uq(t)/q(w)$. It remains to show $L^2q(t)q(w-t)C_v\le z_u(1-q(t)/q(w))$, that is,
+\[
+ Lq(w-t)C_v\le\frac{z_u}{L}\Bigl(\frac1{q(t)}-\frac1{q(w)}\Bigr)=\frac{z_u(w-t)}{Ltw}.
+\]
+By the second inequality in \eqref{eq:endpoint} and $L(k_0+1/L)=1/w$, $Lq(w-t)C_v\le z_uq(w-t)/(Lw^2)$, and $q(w-t)/w^2\le(w-t)/(tw)$ is equivalent to $t\le w(1-w+t)$, that is, to $(w-t)(1-w)\ge0$. Hence \eqref{eq:test} holds, strictly for $0<t<w$.
+\end{proof}
+
+\begin{theorem}[A sparse graph with maximal spread]\label{thm:cycle}
+For $n\ge4$, the directed cycle $1\to2\to\cdots\to n\to1$ and the complete directed graph on $n$ vertices both have value $L(n-2)/(1+L(n-2))$, and the directed cycle has $\supp=2n$.
+\end{theorem}
+
+\begin{proof}
+\step{1 (value)} In both graphs every vertex is mixed. In the cycle, $\Hr_i$ is linked only to $\Qr_{i+1}$ and $\Qr_i$ only to $\Hr_{i-1}$ (indices modulo $n$). In both graphs every traversal omits the $n-2$ roles of the opposite kind at the other vertices, so every policy matrix has all row sums $n-2$ and $k_0=n-2$. With unit prices, $c_{uv}=n-2=k_0$ and $C_v=n-1$, and $(n-2)^2-(n-1)=n^2-5n+5>0$ for $n\ge4$, so \eqref{eq:endpoint} holds. Proposition~\ref{prop:end} gives the value.
+
+\step{2 (equality structure)} Consider a finite model of the cycle with gap $d_e$. By Step~4 of Proposition~\ref{prop:end}, \eqref{eq:test} is strict for $0<t<w$, so by Lemma~\ref{lem:cert}(c) a capped wrong label equals $w$ and its partner is certain. Suppose some wrong label $t$ is not capped. By (d) its partner reports a capped correct label $h\le w-t<w$; by (e) this label also occurs wrongly, and by (a) such a wrong report is a witness, capped, hence equal to $w$, a contradiction. So every wrong witness has label $w$ and a certain partner, and by (b) and (e) every omitted role is correct with label $w$ and has density $L$ times the wrong agent's density.
+
+\step{3 (masses)} Measure each state by the mass of its wrong agent. Let $f_i$ be the total of these masses over the failures witnessed by $(i,i+1)$ and $\varsigma_i$ the total over the successes witnessed by $(i-1,i)$. In agent $i$'s measure, the pool of $\Hr_i$ at label $w$ has wrong mass $f_i$ and correct mass $L\sum_{\ell\ne i,i+1}\varsigma_\ell$, the latter from the successes in which $\Hr_i$ is omitted. Calibration at label $w$ gives, with $\mathsf F=\sum f_\ell$ and $\mathsf S=\sum\varsigma_\ell$,
+\[
+ k_0f_i=\mathsf S-\varsigma_i-\varsigma_{i+1},\qquad k_0\varsigma_i=\mathsf F-f_i-f_{i-1}.
+\]
+Summing the first identity over $i$ gives $k_0\mathsf F=(n-2)\mathsf S$, so $\mathsf F=\mathsf S$; scale both to one.
+
+\step{4 (uniqueness)} Put $\phi_i=f_i-1/n$ and $\psi_i=\varsigma_i-1/n$; both sum to zero, and the identities become $k_0\phi_i=-(\psi_i+\psi_{i+1})$ and $k_0\psi_i=-(\phi_i+\phi_{i-1})$. Eliminating $\psi$ gives $k_0^2\phi_i=2\phi_i+\phi_{i-1}+\phi_{i+1}$. At an index where $|\phi_i|$ is largest this gives $k_0^2|\phi_i|\le4|\phi_i|$. For $n\ge5$, $k_0^2>4$, so $\phi=0$. For $n=4$, $k_0=2$ and equality forces $\phi_{i-1}=\phi_{i+1}=\phi_i$ at every index where $|\phi_i|$ is largest; hence $\phi$ is constant and, summing to zero, vanishes. Then $\psi=0$. Thus all $2n$ roles are wrong with positive mass. By Lemma~\ref{lem:cert}(a) each state has one wrong role, so at least $2n$ states are needed, and Proposition~\ref{prop:end} gives a model on $2n$ states.
+\end{proof}
+
+Adding arrows can only increase the value, so the complete graph has the largest value among graphs with $n$ agents, and Theorem~\ref{thm:cycle} shows that the one-way cycle attains it.
+
+\begin{remark}\label{rem:co}
+For $L=1$, $n\ge4$ and the complete graph, the value $(n-2)/(n-1)$ is due to \cite[Theorem~1.3]{co2024}: their bound gives it as the largest margin that holds almost surely under a common prior, and their extremal model attains it on $2n$ states arranged in a cycle, comparing each pair of neighbors in both directions. Theorem~\ref{thm:cycle} adds the value for $L>1$, the fact that the one-way cycle (one arrow per pair of neighbors) attains the same value, and the exact number of states of the one-way cycle.
+\end{remark}
+
+\section{Why small panels can need more states}\label{sec:small}
+
+\subsection{A directed triangle}
+
+\begin{theorem}[The triangle]\label{thm:tri}
+Let $G$ be the directed triangle $1\to2\to3\to1$ and $L>1+\sqrt2$. Put
+\[
+ J=2L^2-L-1,\qquad p=\frac{\sqrt2L-1}{J},\qquad h=p-\frac LJ .
+\]
+Then $\gap=1-p-h$ and $\supp=12$.
+\end{theorem}
+
+\begin{proof}
+Indices are taken modulo $3$. Let $w=p+h$ and $d=1-w$.
+
+\step{1 (identities)} We have $J=(2L+1)(L-1)>0$. First, $Jh=\sqrt2L-1-L=(\sqrt2-1)L-1>0$ for $L>1+\sqrt2$. Second, $J\bigl(p(2L+1)-1\bigr)=(\sqrt2-1)L(2L+1)>0$ and $J\bigl(h(2L+1)-1\bigr)=(\sqrt2-2)L(2L+1)<0$, so $h<1/(2L+1)<p$. Third, $w=(2\sqrt2L-L-2)/J<1/2$ because $J-2(2\sqrt2L-L-2)=2L^2+(1-4\sqrt2)L+3$ has positive leading coefficient and negative discriminant $9-8\sqrt2$. Fourth, since $1+J+L=2L^2$, $p$ is the positive root of $Jp^2+2p-1-L/J=0$, so $Jp^2=1-2p+L/J=1-w$.
+
+\step{2 (upper bound)} Use unit prices. The traversal $\Hr_i\to\Qr_{i+1}$ omits only $\Qr_{i+2}$, and $\Qr_{i+1}\to\Hr_i$ omits only $\Hr_{i+2}$, so $c_{uv}=1$ and $C_v=2$ for every traversal. Multiplying \eqref{eq:test} by $(1-t)(1-w+t)>0$ and using $(1-t)(1-w+t)=1-w+t(w-t)$ and $t(1-w+t)=t-t(w-t)$ turns it into
+\begin{equation}\label{eq:triquad}
+ \mathcal T(t):=Lt+Jt(w-t)\le1-w,\qquad0\le t\le w.
+\end{equation}
+The concave quadratic $\mathcal T$ has its maximum at $(w+L/J)/2=p$, and $\mathcal T(p)=Lp+Jp(p-L/J)=Jp^2=1-w$ by Step~1. Hence \eqref{eq:test} holds, with equality only at $t=p$. Since $d>1/2$ and $C_u=2>0$, Lemma~\ref{lem:cert} gives $\gap\le d$. Here $V_u(t)=\min\{1,2Lq(t)\}$ for every role, so a label $t$ is capped exactly when $2Lq(t)\ge1$, that is, $t\ge1/(2L+1)$; by Step~1, $p$ is capped and $h$ is not.
+
+\step{3 (twelve states)} Let $\rho=Lq(h)$. For each $i$ and each label $\tau\in\{p,h\}$, create two states, listed in Table~\ref{tab:tri}: a failure on which $\Hr_i$ is wrong with label $\tau$, and a success on which $\Qr_{i+1}$ is wrong with label $\tau$. The partner has label $w-\tau$ and the third agent $i+2$ is correct with label $p$ in the role of the opposite kind to the wrong role. The base mass is $1$ for $\tau=p$ and $\rho$ for $\tau=h$; the wrong agent has density one and the two other agents density $L$. Every state has $X_i-X_{i+1}=1-w=d$.
+
+Calibration: in agent $i$'s measure, the pool of $\Hr_i$ at label $h$ has wrong mass $\rho$ (its $h$-failure) and correct mass $L$ (the $p$-success of $\Qr_{i+1}$, where $\Hr_i$ is the partner at label $h$), and $\rho/(\rho+L)=h$ because $\rho=Lq(h)$. The pool of $\Hr_i$ at label $p$ has wrong mass $1$ and correct mass $L(1+2\rho)$: $L\rho$ from the $h$-success of $\Qr_{i+1}$ (partner at label $p$) and $L(1+\rho)$ from the two successes of $\Qr_{i+2}$, on which agent $i$ is the third agent. Its wrong fraction is $1/(1+L(1+2\rho))=p$ because equality in \eqref{eq:test} at $t=p$ reads $Lq(p)(1+2\rho)=1$. The low roles are symmetric. Each agent reports in all twelve states (as wrong agent, partner or third agent), so there are no certainties. Every agent has wrong base mass $2(1+\rho)$ at density one and the rest of the total base mass $6(1+\rho)$ at density $L$, so every total is $6L(1+\rho)-2(L-1)(1+\rho)$; normalize. All densities are in $\{1,L\}$, so the cap holds. Thus $\gap=d$ and $\supp\le12$.
+
+\step{4 (twelve states are needed)} Consider a finite model with gap $d$ and apply Lemma~\ref{lem:cert}. A capped wrong label must give equality in \eqref{eq:test}, so it equals $p$, with partner label $h$. An uncapped wrong label $\tau$ must occur correctly by (e). It cannot occur correctly at an omitted role, since those labels are capped by (b); as a partner of an uncapped wrong label it would be capped by (d); so it is the partner label of a capped wrong label, $\tau=h$. At least one capped wrong occurrence exists: otherwise every witness has a capped correct partner, whose label must occur wrongly by (e), and only witnesses are wrong by (a).
+
+Write $P(u)$ for ``$u$ is wrong with label $p$ in some state'' and $H(u)$ for ``$u$ is wrong with label $h$ in some state''. Suppose $P(\Hr_i)$. On that failure, $\Qr_{i+1}$ is correct with label $h$, so $H(\Qr_{i+1})$ by (e). Agent $i+2$ is correct in $\Qr_{i+2}$ at a capped label, which must occur wrongly, hence equals $p$: $P(\Qr_{i+2})$. On the success where $\Qr_{i+1}$ is wrong with the uncapped label $h$, its partner $\Hr_i$ is capped and correct, and agent $i+2$ is correct in $\Hr_{i+2}$ at a capped label: $P(\Hr_{i+2})$. Thus $P(\Hr_i)$ implies $P(\Hr_{i+2})$ and $P(\Qr_{i+2})$, and symmetrically $P(\Qr_{i+1})$ implies $P(\Qr_{i+2})$ and $P(\Hr_{i+2})$. Iterating from any capped wrong occurrence reaches all six roles, so $P(u)$ holds for all six roles. Each $P(u)$ forces $H$ of the role linked to $u$, and linking is a bijection between the three high and the three low roles, so $H(u)$ also holds for all six roles. These twelve pairs of role and label are distinct because $h\ne p$, and by (a) each state contains only one wrong role, so at least twelve states are needed.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\caption{The twelve states of Theorem~\ref{thm:tri} for the arrow $(i,i+1)$, $i=1,2,3$}\label{tab:tri}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+Outcome & Base mass & $X_i$ & $X_{i+1}$ & $X_{i+2}$ & Wrong agent (role, label)\\
+\midrule
+0 & $1$ & $1-p$ & $h$ & $p$ & $i$ \ ($\Hr_i$, $p$)\\
+0 & $\rho$ & $1-h$ & $p$ & $p$ & $i$ \ ($\Hr_i$, $h$)\\
+1 & $1$ & $1-h$ & $p$ & $1-p$ & $i+1$ \ ($\Qr_{i+1}$, $p$)\\
+1 & $\rho$ & $1-p$ & $h$ & $1-p$ & $i+1$ \ ($\Qr_{i+1}$, $h$)\\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{.94\linewidth}\small
+$\rho=Lq(h)$. The wrong agent has density one relative to the base mass and the other two agents density $L$. In every state $X_i-X_{i+1}=1-p-h$. At $L=4$ the gap is $(33-8\sqrt2)/27\approx0.803196$; the normalized twelve states are in \texttt{results/triangle\_L4.csv}.
+\end{minipage}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>={Stealth[length=2.6mm]},v/.style={circle,draw,thick,minimum size=8mm,inner sep=0pt},lab/.style={font=\small}]
+\node[v] (1) at (90:2.0) {$1$};
+\node[v] (2) at (210:2.0) {$2$};
+\node[v] (3) at (330:2.0) {$3$};
+\draw[->,thick] (1) -- node[lab,left=2pt] {$\Hr_1\!-\!\Qr_2$} (2);
+\draw[->,thick] (2) -- node[lab,below=2pt] {$\Hr_2\!-\!\Qr_3$} (3);
+\draw[->,thick] (3) -- node[lab,right=2pt] {$\Hr_3\!-\!\Qr_1$} (1);
+\node[lab,align=left,anchor=west] at (3.3,0.9) {failure on $(1,2)$, label $p$:\\ $X_1=1-p$, $X_2=h$, $X_3=p$};
+\node[lab,align=left,anchor=west] at (3.3,-0.5) {forces: $\Qr_2$ wrong at $h$,\\ $\Qr_3$ and $\Hr_3$ wrong at $p$};
+\end{tikzpicture}
+\caption{The directed triangle. Each arrow links a high and a low role. A capped error of $\Hr_1$ forces errors of three other roles; iterating reaches all twelve pairs of role and label (Step~4 of Theorem~\ref{thm:tri}).}\label{fig:tri}
+\end{figure}
+
+\begin{proposition}[The triangle at small caps]\label{prop:trismall}
+For $1\le L\le1+\sqrt2$ the directed triangle has $\gap=L/(1+L)$ and $\supp=2$.
+\end{proposition}
+
+\begin{proof}
+\step{1 (construction)} Use the chain $1\to2\to3$ with two states. Agent $1$ has prior probability $L/(1+L)$ of success and observes nothing; agent $3$ has $1/(1+L)$ and observes nothing; agent $2$ copies agent $1$'s prior and observes the outcome. On failure $X_1-X_2=L/(1+L)$ and on success $X_2-X_3=L/(1+L)$. One state cannot have a positive gap, because both outcomes must occur, so $\supp\ge2$.
+
+\step{2 (upper bound for $L>1$)} Let $w=1/(1+L)$, so $d=L/(1+L)>1/2$. With unit prices, \eqref{eq:test} is again \eqref{eq:triquad}. The maximizer of $\mathcal T$ over the real line is $(w+L/J)/2\ge w$ exactly when $Jw\le L$, that is, $2L^2-L-1\le L+L^2$, or $L^2-2L-1\le0$, which holds for $L\le1+\sqrt2$. Then $\mathcal T$ is increasing on $[0,w]$ and $\mathcal T(w)=Lw=1-w$. Lemma~\ref{lem:cert} gives $\gap\le L/(1+L)$.
+
+\step{3 ($L=1$)} The value is nondecreasing in $L$, because a model with cap $L$ is a model with every larger cap. Hence $D_1(G)\le\inf_{L>1}L/(1+L)=1/2$, and Step~1 attains $1/2$.
+\end{proof}
+
+The optimized gap is continuous at $L=1+\sqrt2$, where $h=0$ and $p=w=1/(1+L)$, but the minimum number of states jumps from two to twelve.
+
+\subsection{Two receivers with reciprocal comparisons}
+
+Let $n\ge4$. Suppose the receivers are agents $1$ and $2$, which point to each other, and every other agent $3,\dots,n$ points to one or both of them; there are no other edges. Then $r=n$, $s=2$ and $m=2$. Write $N=n-2\ge2$ for the number of outside senders and $g\in\{1,2\}$ for the least number of receivers that together receive an edge from every outside sender ($g=1$ if the outside senders have a common target).
+
+\begin{theorem}[Two reciprocal receivers]\label{thm:two}
+Put $\kappa_*=\sqrt N$ and $\sigma_*=(2\kappa_*+1/L)^{-1}$. If
+\begin{equation}\label{eq:switch}
+ (\kappa_*+1/L)^2(1-\sigma_*^2)<N,
+\end{equation}
+then $\gap=L\kappa/(1+L\kappa)$ for a unique $\kappa\in(\sqrt N,N)$ defined in Lemma~\ref{lem:kappa}, and $\supp=N+4g$. Otherwise $\gap=L\sqrt N/(1+L\sqrt N)$ and $\supp\le n$.
+\end{theorem}
+
+For $\kappa\in[\sqrt N,N]$ put
+\[
+ w=\frac1{1+L\kappa},\quad \sigma=Lq(w/2),\quad z^+=\frac{N\sigma^2}{1-\sigma^2},\quad z^-=\frac N\kappa,
+\]
+and give price $1$ to the high roles of the outside senders, price $z^+$ to $\Hr_1$ and $\Hr_2$, and price $z^-$ to $\Qr_1$ and $\Qr_2$. Note $Lq(w)=1/\kappa$, and, with $X=t/w$ and $Y=1-X$,
+\begin{equation}\label{eq:qbound}
+ Lq(t)=\frac{Lw}{1-w}\cdot\frac tw\cdot\frac{1-w}{1-t}\le\frac X\kappa,\qquad Lq(w-t)\le\frac Y\kappa\qquad(0\le t\le w).
+\end{equation}
+In particular $\sigma\le1/(2\kappa)$, so $\sigma^2\le1/(4N)$ and $z^+\le N/(4N-1)<1$.
+
+\begin{lemma}[The price parameter]\label{lem:kappa}
+Let
+\[
+ \Lambda(\kappa)=\max_{0\le t\le w}Lq(t)\bigl[z^-+Lq(w-t)(N+z^+)\bigr].
+\]
+Then $\Lambda$ is continuous and strictly decreasing on $[\sqrt N,N]$, $\Lambda(N)<1$, and $\Lambda(\sqrt N)>1$ exactly when \eqref{eq:switch} holds; otherwise $\Lambda(\sqrt N)=1$. Let $\kappa$ be the unique point with $\Lambda(\kappa)=1$. Under \eqref{eq:switch}, $\kappa>\sqrt N$ and the maximum defining $\Lambda(\kappa)$ is attained at a unique $p\in(w/2,w)$.
+\end{lemma}
+
+\begin{proof}
+\step{1 (monotonicity)} As $\kappa$ increases, $w$, $\sigma$, $z^+$ and $z^-$ decrease; for each fixed $t$ the bracket decreases and $q(w-t)$ decreases, and the domain $[0,w]$ shrinks. Hence $\Lambda$ is strictly decreasing, and it is continuous. At $\kappa=N$, \eqref{eq:qbound} gives $\Lambda(N)\le\max_X\{X/N+XY(N+z^+)/N^2\}\le1/N+(N+z^+)/(4N^2)<1$ for $N\ge2$.
+
+\step{2 (the endpoint)} At $t=w$ the bracketed expression equals $Lq(w)z^-=N/\kappa^2$, which is $1$ at $\kappa=\sqrt N$. Multiply the inequality $Lq(t)[\cdots]\le1$ by $(1-t)(1-w+t)$, as in \eqref{eq:triquad}:
+\[
+ f(t):=Lz^-t+J_\kappa t(w-t)-(1-w)\le0,\qquad J_\kappa=L^2(N+z^+)-Lz^--1.
+\]
+At $\kappa=\sqrt N$, $f(0)=-(1-w)<0$ and $f(w)=0$. A quadratic with these boundary values is positive somewhere in $(0,w)$ exactly when $f'(w)=Lz^--J_\kappa w<0$ (if $J_\kappa\le0$ it is convex and stays below the chord, and $f'(w)>0$). At $\kappa=\sqrt N$ we have $Lz^-=L\sqrt N$, $w=1/(1+L\sqrt N)$ and $\sigma=1/(2\sqrt N+1/L)=\sigma_*$, and $f'(w)<0$ reduces to $L^2z^+>2L\sqrt N+1$, that is, $N\sigma_*^2/(1-\sigma_*^2)>1/(L\sigma_*)$. With $\alpha=\sqrt N$ and $\beta=1/L$, so that $1/\sigma_*=2\alpha+\beta$, this is $\alpha^2\sigma_*^3-\beta(1-\sigma_*^2)>0$. Multiplying by $2\alpha+\beta$ and using $\alpha^2+\beta(2\alpha+\beta)=(\alpha+\beta)^2$, it is equivalent to $\alpha^2-(\alpha+\beta)^2(1-\sigma_*^2)>0$, which is \eqref{eq:switch}. Hence $\Lambda(\sqrt N)>1$ exactly under \eqref{eq:switch}; otherwise the maximum is at the endpoint and $\Lambda(\sqrt N)=1$.
+
+\step{3 (the maximizer)} Under \eqref{eq:switch}, $\kappa>\sqrt N$, and at $\kappa$ the endpoint value $N/\kappa^2$ is below one, so the maximizer $p$ is interior. The term $q(t)q(w-t)$ is symmetric about $w/2$ and the term $q(t)z^-$ is strictly increasing, so $p>w/2$. At $\kappa$ the quadratic $f$ is nonpositive on $[0,w]$ and vanishes at the interior point $p$, so $p$ is a double root; since $f(0)<0$, $f$ is not identically zero and $p$ is unique.
+\end{proof}
+
+\begin{lemma}[Price tests]\label{lem:twotests}
+With $\kappa$ as in Lemma~\ref{lem:kappa}, the prices above satisfy \eqref{eq:test} for every traversal at $w=1/(1+L\kappa)$. Equality holds only at $t=p$ for traversals from an outside high role (only at $t=w$ when $\kappa=\sqrt N$), only at $t=w/2$ for traversals between receivers from a high role, only at $t=w$ for traversals between receivers from a low role, and never for traversals from a low role to an outside high role. Hence $\gap\le L\kappa/(1+L\kappa)$.
+\end{lemma}
+
+\begin{proof}
+\step{1 (outside high to its target)} For $\Hr_i\to\Qr_j$ with $i\ge3$, the omitted role is the other receiver's low role, so $c_{uv}=z^-$, and $C_v=N+z^+$ (all high roles except $\Hr_j$). Then \eqref{eq:test} is $\Lambda(\kappa)\le1$, with equality only at the maximizer.
+
+\step{2 (receiver high to the other receiver)} For $\Hr_j\to\Qr_{j'}$ there are no omitted roles and $C_v=N+z^+$. The test reads $L^2q(t)q(w-t)(N+z^+)\le z^+$. Since $\log q$ is strictly concave on $(0,1/2)$, $q(t)q(w-t)$ is uniquely maximized at $t=w/2$, with value $\sigma^2/L^2$; and $\sigma^2(N+z^+)=z^+$ by the definition of $z^+$.
+
+\step{3 (receiver low to the other receiver)} For $\Qr_j\to\Hr_{j'}$ the omitted roles are the $N$ outside high roles, $c_{uv}=N$, and $C_v=z^-$. By \eqref{eq:qbound} the left side of \eqref{eq:test} is at most $(X/\kappa)[N+Yz^-/\kappa]=(N/\kappa)X(1+Y/\kappa^2)$, and $X(1+Y/\kappa^2)\le X(1+Y)\le1$ with equality only at $X=1$.
+
+\step{4 (receiver low to an outside high)} For $\Qr_j\to\Hr_i$ with $i\ge3$ the omitted roles are the other $N-1$ outside high roles and $\Hr_{j'}$, so $c_{uv}=N-1+z^+$, and $C_v=2z^-$. Dividing by $z^-=N/\kappa$, \eqref{eq:qbound} bounds the left side by $X[(N-1+z^+)/N+2Y/\kappa^2]$. Since $z^+<1$ and $\kappa^2\ge2$, this is less than $X(1+Y)\le1$.
+
+\step{5 (conclusion)} All prices are positive, $C_u>0$ for every role, and $d=L\kappa/(1+L\kappa)>1/2$ because $L\kappa\ge\sqrt2$. Lemma~\ref{lem:cert} gives the bound.
+\end{proof}
+
+Under \eqref{eq:switch} we record five facts used below; here $C_u$ and the capped labels are those of Section~\ref{sec:prices} for these prices. At a receiver low role $C_u=N+z^+$, at a receiver high role $C_u=z^-$, and at an outside high role $C_u=2z^-$. (i) $z^+<1$, shown above. (ii) Since $p>w/2$, $h=w-p<w/2$ and $\rho=Lq(h)<\sigma$. (iii) Because $N+z^+=N/(1-\sigma^2)$ and $\sigma/(1-\sigma^2)\le(8/7)/(2\kappa)<1/\kappa$, we have $\rho(N+z^+)<\sigma(N+z^+)<z^-$: the labels $h$ and $w/2$ are not capped at the receiver low roles. (iv) For the same reason $\sigma z^->z^+$: the label $w/2$ is capped at the receiver high roles. (v) The label $w$ is capped at the receiver low roles, since $Lq(w)(N+z^+)=(N+z^+)/\kappa\ge z^-$; and by equality in Lemma~\ref{lem:kappa} at $p$, $2z^-Lq(p)\ge1$ is equivalent to $z^-\ge\rho(N+z^+)$, which is (iii), so $p$ is capped at the outside high roles.
+
+\begin{lemma}[Constructions]\label{lem:twoconstruct}
+If \eqref{eq:switch} fails, the gap $L\sqrt N/(1+L\sqrt N)$ is attained on at most $N+2$ states. If \eqref{eq:switch} holds, the gap $L\kappa/(1+L\kappa)$ is attained on $N+4g$ states.
+\end{lemma}
+
+\begin{proof}
+Choose for each outside sender $i$ a target $j(i)\in\{1,2\}$ such that exactly $g$ receivers are used, and let $N_j$ be the number of senders with target $j$. Write $j'$ for the receiver other than $j$.
+
+\step{1 (without \eqref{eq:switch})} Here $\kappa=\sqrt N$ and $w=1/(1+L\sqrt N)$. For each outside sender $i$ create a failure of base mass $1$ with $X_i=1-w$ (wrong, label $w$), $X_{j(i)}=0$ (partner, certain), $X_{j(i)'}=w$ (omitted, correct) and all other outside senders at $0$. For each used target $j$ create a success of base mass $N_j/\kappa$ with $X_{j'}=w$ (wrong), $X_j=1$ (partner, certain) and every outside sender at $1-w$ (omitted, correct). The wrong agent has density one and omitted agents density $L$. Each outside high role is omitted on successes of total base mass $N/\kappa=\kappa$ times its wrong mass $1$, and $\Qr_{j'}$ is omitted on failures of base mass $N_j=\kappa\cdot N_j/\kappa$; so every pool at label $w$ has wrong fraction $1/(1+L\kappa)=w$, and the gap is $1-w$ on every state. This is the structure of Proposition~\ref{prop:end} with $k_0$ replaced by $\kappa$: with total base mass $\kappa(1+\kappa)$, every agent has $(1+\kappa)\cdot(\text{wrong base mass})\le\kappa(1+\kappa)$ (for a receiver this is $N_j\le N=\kappa^2$), so Step~3 of that proof equalizes the totals. There are $N+g\le n$ states.
+
+\step{2 (states under \eqref{eq:switch})} Let $p$ be as in Lemma~\ref{lem:kappa}, $h=w-p$, $\rho=Lq(h)$ and $y=\sigma\rho/(1-\sigma^2)$. For each outside sender $i$ with target $j$ create a failure of base mass $1$ with $X_i=1-p$, $X_j=h$, $X_{j'}=w$ and all other outside senders at $0$; the gap is $1-p-h=1-w$ along $(i,j)$. For each used target $j$ add the four states of Table~\ref{tab:rows}. The wrong agent has density one and all others density $L$, before the adjustment of Step~4.
+
+\begin{table}[ht]
+\centering
+\caption{Four additional states for a used target $j$ with $N_j$ senders ($j'$ is the other receiver)}\label{tab:rows}
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+Outcome & Base mass & $X_j$ & $X_{j'}$ & Outside reports & Wrong agent & Witness\\
+\midrule
+1 & $N_j\rho$ & $h$ & $1-w/2$ & $1-p$ & $j$ & $(j',j)$\\
+1 & $N_j/\kappa$ & $1$ & $w$ & $1-p$ & $j'$ & $(j,j')$\\
+0 & $N_jy$ & $w/2$ & $1-w/2$ & $0$ & $j'$ & $(j',j)$\\
+1 & $N_j\sigma y$ & $w/2$ & $1-w/2$ & $1-p$ & $j$ & $(j',j)$\\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{.94\linewidth}\small
+The witnessing difference is $1-w/2-h\ge1-w$ in the first row (since $h<w/2$) and exactly $1-w$ in the other rows.
+\end{minipage}
+\end{table}
+
+\step{3 (calibration)} Outside high role at label $p$: wrong mass $1$ (its own failure) and correct mass $LN(1/\kappa+\rho+\sigma y)$ from rows 1, 2 and 4 of all used targets. Equality in Lemma~\ref{lem:kappa} at $p$ reads $1/(Lq(p))=z^-+\rho(N+z^+)$, and $\rho z^+=N\sigma y$ by the definitions of $z^+$ and $y$, so $LN(1/\kappa+\rho+\sigma y)=1/q(p)$ and the wrong fraction is $p$. Low role $\Qr_j$ at label $h$: wrong mass $N_j\rho$ (row 1) and correct mass $LN_j$ (the failures of its senders), fraction $h$ because $\rho=Lq(h)$. $\Qr_j$ at label $w/2$: wrong mass $N_j\sigma y$ (row 4) and correct mass $LN_jy$ (row 3), fraction $w/2$ because $\sigma=Lq(w/2)$. High role $\Hr_{j'}$ at label $w/2$: wrong mass $N_jy$ (row 3) and correct mass $LN_j(\rho+\sigma y)$ (rows 1 and 4), fraction $w/2$ because $y=\sigma(\rho+\sigma y)$, which is the definition of $y$. Low role $\Qr_{j'}$ at label $w$: wrong mass $N_j/\kappa$ (row 2) and correct mass $LN_j$ (the failures of the senders of $j$, where $\Qr_{j'}$ is omitted), fraction $1/(1+L\kappa)=w$. All other reports are correct certainties.
+
+\step{4 (normalization)} Measure each agent's total as $L$ times the total base mass minus $L-1$ times a deficit. Wrong states contribute their full base mass to the deficit; certainty states can contribute any fraction of their base mass by choosing a density in $[1,L]$. Let $\mathsf D=N(1/\kappa+y)$. An outside sender has wrong base mass $1$ and certainty base mass $N-1+Ny$, so its attainable deficits form $[1,N+Ny]$, which contains $\mathsf D$ because $1\le N/\kappa$ (as $\kappa\le N$) and $1/\kappa\le1$. Receiver $j$ has wrong base mass $W_j=N_j(\rho+\sigma y)+N_{j'}(1/\kappa+y)$ and certainty base mass $N_j/\kappa$ (with $N_j=0$ if $j$ is not used). Then $\mathsf D-W_j=N_j\bigl(1/\kappa-(\rho-(1-\sigma)y)\bigr)$, and $\rho-(1-\sigma)y=\rho/(1+\sigma)\in[0,1/\kappa]$ because $\rho=Lq(h)\le1/\kappa$ by \eqref{eq:qbound}. So $\mathsf D\in[W_j,W_j+N_j/\kappa]$. Choose the certainty densities to give deficit $\mathsf D$ to every agent and divide by the common total. All densities stay in $[1,L]$, so the cap holds. The number of states is $N+4g$.
+\end{proof}
+
+\begin{lemma}[Necessity]\label{lem:twonec}
+Under \eqref{eq:switch}, every finite model with gap $L\kappa/(1+L\kappa)$ has at least $N+4g$ states.
+\end{lemma}
+
+\begin{proof}
+Apply Lemma~\ref{lem:cert} with the prices of Lemma~\ref{lem:twotests}.
+
+\step{1 (possible labels)} By Lemma~\ref{lem:cert}(c), Lemma~\ref{lem:twotests} and facts (iii) to (v), a capped wrong label is $p$ at an outside high role (with partner label $h$ at a low role), $w/2$ at a receiver high role (with partner label $w/2$), or $w$ at a low role (with a certain high partner). By (d) and (e), an uncapped wrong label occurs correctly, and since omitted roles are capped by (b) and partners of uncapped wrong labels are capped by (d), it occurs correctly only as the partner label of a capped wrong label. The positive partner labels of capped wrong labels are $h$ and $w/2$, both at low roles. Hence every wrong high report is capped.
+
+\step{2 (outside senders)} Both outcomes occur. On a success the wrong role is a low role; either it is capped with label $w$ and its partner is the other receiver's high role, or it is uncapped and its partner is a capped high role. In both cases every outside high role is correct and capped on every success, as omitted role or partner. By (e), every outside high role is wrong with label $p$ on some failure. On that failure the partner is a low role $\Qr_j$ with label $h$ and the other receiver's low role is omitted, hence capped and correct; by (e) it occurs wrongly at a capped label, which must be $w$. The targets $j$ used by these failures cover all outside senders, so at least $g$ of them are used.
+
+\step{3 (four requirements per used target)} Fix a used target $j$. By (e), $\Qr_j$ is wrong with label $h$ on some success and $\Qr_{j'}$ is wrong with label $w$ on some success. On the success where $\Qr_j$ is wrong with label $h$, which is not capped by fact (iii), the role $\Hr_{j'}$ is the capped partner (by (d)) or omitted, hence correct at a capped label; by (e) and Step~1 it is wrong with label $w/2$ on some failure. On that failure its partner must be $\Qr_j$ with label $w/2$ (Lemma~\ref{lem:cert}(c)), so by (e) $\Qr_j$ is wrong with label $w/2$ on some success.
+
+\step{4 (count)} The pairs (outside high role, $p$), ($\Qr_j$, $h$), ($\Qr_{j'}$, $w$), ($\Hr_{j'}$, $w/2$) and ($\Qr_j$, $w/2$) over the used targets are distinct because $0<h<w/2<w$ and the roles differ. There are $N+4g$ of them, and by (a) each state has one wrong role.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:two}]
+Lemma~\ref{lem:twotests} gives the upper bound on the value, Lemma~\ref{lem:twoconstruct} attains it, and Lemma~\ref{lem:twonec} gives the lower bound on the number of states under \eqref{eq:switch}.
+\end{proof}
+
+For $N=3$ and $L=100$, \eqref{eq:switch} holds: $\sqrt3<1.7321$ gives a left side below $1.7421^2(1-\sigma_*^2)<3$ since $\sigma_*>0.28$. With one outside sender pointing only to agent $1$ and two pointing only to agent $2$, $g=2$ and eleven states are needed, more than $2n=10$.
+
+\begin{table}[ht]
+\centering
+\caption{Small graphs whose optimum needs more than $2n$ states}\label{tab:examples}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Comparisons & $L$ & $\gap$ & $2n$ & $\supp$\\
+\midrule
+Directed triangle & 4 & 0.803196 & 6 & 12\\
+Reciprocal receivers, split $1+1$ & 100 & 0.992991 & 8 & 10\\
+Reciprocal receivers, split $1+2$ & 100 & 0.994264 & 10 & 11\\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{.9\linewidth}\small
+The split gives the number of outside senders pointing only to each receiver. Values are rounded to six decimals. The numbers of states follow from Theorems~\ref{thm:tri} and~\ref{thm:two}; \texttt{results/table5.csv} recomputes the values from the saved models.
+\end{minipage}
+\end{table}
+
+The last two rows show that the number of admissible comparisons alone is a poor measure of complexity. The receivers can be identical in their ability to compare with each other, yet the lack of a common target for the other senders forces four additional states. At fixed $N$ and $L$ satisfying \eqref{eq:switch}, adding edges that create a common target leaves the value unchanged (it does not depend on $g$) and decreases the minimum number of states by four.
+
+\section{The uniform large-panel result}\label{sec:large}
+
+\begin{theorem}[Large panels]\label{thm:large}
+For every finite $L\ge1$ and every $n\ge22$,
+\[
+ \max\{\supp:\ G\text{ has }n\text{ vertices, all active}\}=2n.
+\]
+If $n_*$ denotes the least integer such that this holds for all $n\ge n_*$ and all $L$, then $6\le n_*\le22$.
+\end{theorem}
+
+Theorem~\ref{thm:cycle} shows that $2n$ is attained by the directed cycle. Theorem~\ref{thm:two} with $N=3$, $L=100$ and $g=2$ gives a graph on five vertices with $\supp=11>10$, so $n_*\ge6$. The rest of this section proves $\supp\le2n$ for every graph with $n\ge22$ active vertices. By Lemma~\ref{lem:reverse} we assume $r\ge s$; stars have $\supp\le n$ by Proposition~\ref{prop:stars}, so we assume $s\ge2$. We show that endpoint allocations suffice when $s\ge4$, and when $s=3$ and $L\le2$ (Section~\ref{sec:endsuff}); that in the remaining cases ($s=2$, or $s=3$ and $L>2$) equal prior totals need only be imposed on receivers (Section~\ref{sec:repair}); and that second states of pure senders can then be pooled (Section~\ref{sec:pool}). Throughout, $n\ge22$.
+
+\subsection{When endpoint allocations suffice}\label{sec:endsuff}
+
+A row of a policy matrix \emph{retains} the roles it sums, that is, the omitted roles of its traversal. Write $x_i$ for the price of $\Hr_i$ and $y_j$ for the price of $\Qr_j$, with $x_i=0$ if $i$ is not a sender and $y_j=0$ if $j$ is not a receiver, and $\Sigma_x=\sum_ix_i$, $\Sigma_y=\sum_jy_j$.
+
+\begin{lemma}[Maximizing prices]\label{lem:maxprices}
+There are nonnegative prices, not all zero, with
+\[
+ k_0x_i=\Sigma_y-y_i-\min_{j:(i,j)\in E}y_j,\qquad k_0y_j=\Sigma_x-x_j-\min_{i:(i,j)\in E}x_i
+\]
+for every sender $i$ and receiver $j$. If $k_0>0$, then $\Sigma_x>0$ and $\Sigma_y>0$. Such prices are called \emph{maximizing prices}; they are a nonnegative eigenvector of a maximizing policy matrix, used below as certificate prices in Proposition~\ref{prop:end}.
+\end{lemma}
+
+\begin{proof}
+The right sides are the largest row sums $\max_v c_{uv}$ over the neighbors of each role. Let $T(z)_u=\max_vc_{uv}(z)$; $T$ is continuous, monotone and positively homogeneous. For $\eps>0$ the map $z\mapsto(T(z)+\eps\Sigma(z)\one)/\Sigma(T(z)+\eps\Sigma(z)\one)$, with $\Sigma$ the sum of coordinates, maps the simplex continuously into itself; by Brouwer's theorem it has a fixed point $z^\eps>0$ with $T(z^\eps)+\eps\Sigma(z^\eps)\one=\lambda_\eps z^\eps$. For every policy matrix $\mathsf A$, $\mathsf Az^\eps\le T(z^\eps)\le\lambda_\eps z^\eps$, so its spectral radius is at most $\lambda_\eps$ (Collatz--Wielandt), and $\lambda_\eps\ge k_0$. Along a subsequence $\eps\downarrow0$, $z^\eps\to z$ on the simplex and $\lambda_\eps\to\lambda\ge k_0$, with $T(z)=\lambda z$. Choosing maximizing rows gives a policy matrix $\mathsf A^*$ with $\mathsf A^*z=\lambda z$, so $\lambda\le k_0$. Hence $\lambda=k_0$. If $k_0>0$ and $\Sigma_y=0$, the first equations give $x=0$, so $z=0$, which is impossible; similarly $\Sigma_x>0$.
+\end{proof}
+
+\begin{lemma}[A lower bound on $K$]\label{lem:K}
+If $m=0$, then $K=(r-1)(s-1)$. In general
+\begin{equation}\label{eq:K}
+ K\ge\max\{(r-1)(s-2)+1-m,\ (s-1)(r-2)+1-m\}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+A policy matrix maps high roles to low roles and back, so its square is block diagonal; the two blocks are products of the same two rectangular matrices in reversed order and have equal spectral radii, and the spectral radius of the square is $K$ for a maximizing policy. A nonnegative matrix has spectral radius at least its least row sum. In the high block, the row of $\Hr_i$ counts, for each low role retained by $\Hr_i$, the high roles retained by that low role. A mixed sender $i$ retains at least $s-2$ low roles (it loses its own and its neighbor's), of which at most $m-1$ are mixed; a pure sender retains $s-1$, of which at most $m$ are mixed. A pure receiver retains $r-1$ high roles and a mixed receiver $r-2$. So every row sum of the high block is at least $(s-2)(r-1)-(m-1)$ or $(s-1)(r-1)-m$, and both are at least $(r-1)(s-2)+1-m$. Exchanging the roles of the two kinds gives the second bound. If $m=0$ every high row has exactly $s-1$ retained low roles, each retaining $r-1$ high roles, so all rows of the high block sum to $(r-1)(s-1)$ for every policy.
+\end{proof}
+
+\begin{lemma}[Price estimates]\label{lem:estimates}
+Normalize the prices of Lemma~\ref{lem:maxprices} by $\Sigma_x=1$ and let $\bar x=\max_ix_i$. Then $\bar x\le(s-1)/K$, and for every sender $i$, with $\varrho_i\ge s-2$ the number of low roles retained by $\Hr_i$ in a maximizing row,
+\begin{equation}\label{eq:est}
+ Kx_i\ge\varrho_i(1-2\bar x),\qquad Kx_i\ge\varrho_i(1-\bar x)-1 .
+\end{equation}
+The same holds with the two kinds exchanged ($\Sigma_y=1$, $\bar y\le(r-1)/K$).
+\end{lemma}
+
+\begin{proof}
+From Lemma~\ref{lem:maxprices}, $k_0y_j\le\Sigma_x=1$ for every $j$, and $k_0x_i$ is a sum of at most $s-1$ prices $y_j$, so $x_i\le(s-1)/K$. Multiplying the equation for $x_i$ by $k_0$, $Kx_i=\sum_jk_0y_j$ over the retained $j$, and each term is $1-x_j-\min_{i'\to j}x_{i'}\ge1-2\bar x$, which gives the first bound. For the second, each term is at least $1-\bar x-x_j$, and the prices $x_j$ of the distinct retained vertices sum to at most $\Sigma_x=1$.
+\end{proof}
+
+If $\Sigma_x=1$ and $Kx_i\ge1$ for every sender, then the second inequality of \eqref{eq:endpoint} holds at every start $\Hr_i$, because there $C_v=\Sigma_x-x_j\le1\le Kx_i\le(k_0+1/L)^2x_i$; the first inequality of \eqref{eq:endpoint} holds with equality for the maximizing neighbor and hence for all neighbors. The same holds for starts at low roles with $\Sigma_y=1$. Positivity of all prices follows from these bounds.
+
+\begin{lemma}[Endpoint allocations]\label{lem:endsuff}
+If $s\ge4$, or if $s=3$ and $L\le2$, then $\gap=d_e$ and $\supp\le r+s\le2n$.
+\end{lemma}
+
+\begin{proof}
+\step{1 ($s\ge4$)} Since $r+s\ge n\ge22$ and $r\ge s$, $r\ge11$. By \eqref{eq:K} and $m\le s$, $K\ge(s-1)(r-2)+1-m\ge(s-1)(r-3)$ (also if $m=0$). Normalizing $\Sigma_x=1$: $\bar x\le(s-1)/K\le1/(r-3)\le1/8$, and the first bound of \eqref{eq:est} gives $Kx_i\ge2(1-1/4)>1$. Normalizing $\Sigma_y=1$: $\bar y\le(r-1)/K\le(r-1)/(3(r-3))\le5/12$, and the second bound with the kinds exchanged (each low role retains at least $r-2$ high roles) gives $Ky_j\ge9\cdot7/12-1>1$. Proposition~\ref{prop:end} applies.
+
+\step{2 ($s=3$, $L\le2$)} Here $r=n-3+m\ge19+m$ and \eqref{eq:K} (or the formula for $m=0$) gives $K\ge36$, so $k_0\ge6$. Normalize $\Sigma_x=1$. A retained low role $\Qr_j$ contributes $1-x_j-\min_{i'\to j}x_{i'}$; if $j$ is a sender it is mixed and retains at most $s-2=1$ low role, so $x_j\le1/K$, and the minimum is at most $\bar x\le2/K$. Hence $Kx_i\ge1-3/K$. Then $(k_0+1/L)^2x_i\ge(1+2/(Lk_0))Kx_i\ge(1+2/(Lk_0))(1-3/K)\ge1$, where the last inequality is equivalent to $2K-3Lk_0-6\ge0$, which holds for $L\le2$ and $k_0\ge6$. On the low side, $K\ge2(r-2)+1-m\ge2r-6$ gives $\bar y\le(r-1)/(2r-6)\le9/16$ for $r\ge19$, and the second estimate gives $Ky_j\ge17\cdot7/16-1>1$. Proposition~\ref{prop:end} applies.
+\end{proof}
+
+\begin{lemma}[Two receivers: endpoint lower bound]\label{lem:s2lower}
+If $s=2$, then $K\ge n-3$ and $\gap\ge d_e>d_0$.
+\end{lemma}
+
+\begin{proof}
+There are $n-2$ pure senders. Each low role retains at least $n-3$ of them. A pure sender retains one low role (the receiver other than its neighbor), and a mixed sender, which is one of the two receivers sending to the other, retains none. In the low block of the square of any policy matrix, every row is therefore at least $n-3$, so $K\ge n-3\ge19$. Then $Lk_0>L$ and $Lk_0>1$, so $d_e>\max\{L/(1+L),1/2\}\ge d_0$, and the construction of Proposition~\ref{prop:end} attains $d_e$.
+\end{proof}
+
+\subsection{Restoring prior totals for pure senders}\label{sec:repair}
+
+In this subsection either $s=2$, or $s=3$ and $L>2$, and we consider targets $d_e\le d<1$. The \emph{relaxed columns} keep all role coordinates of Definition~\ref{def:column} but only the $s-1$ differences among the receivers' totals. A convex representation of zero by relaxed columns gives, by Steps~1--4 and~6 of Lemma~\ref{lem:construct}, a finite calibrated configuration in which all receivers have the same total $T$ but senders' totals may differ. We show that it can be turned into a model without adding states.
+
+At each state take as \emph{base mass} the smallest personal mass, so that every density relative to the base mass lies in $[1,L]$. Let $\bar F$ and $\bar S$ be the total base masses of failures and successes. On each state select the witnessing edge of its column, whose wrong agent is the starting agent. Put
+\[
+ k_d=\frac d{L(1-d)}\ \ (\ge k_0),\qquad \theta(t)=\frac{1-t}{Lt},\qquad \theta_\Hr(t)=\min\{\theta(t),\eta k_d\},\qquad \theta_\Qr(t)=\min\{\theta(t),\zeta_d k_d\},
+\]
+with $\eta=2$, $\zeta_d=(1-w)^{-2}=(1+1/(Lk_d))^2$ if $s=2$, and $\eta=3/2$, $\zeta_d=2$ if $s=3$. Note $\theta(w)=k_d$ and $\zeta_d>1$, so $k_d\le\theta_\Hr,\theta_\Qr\le\theta$ on $(0,w]$. Let $\mathcal U$ be the sum over failures of $\theta_\Hr(t)-k_d$ times the selected wrong agent's personal mass, $\mathcal V$ the analogous sum over successes with $\theta_\Qr$, and $\bar S_*$ the total selected wrong personal mass on successes. Let
+\[
+ r'=r-1-\one\{m=s\},\qquad \alpha_d=\max\Bigl\{\frac{\eta}{k_d},\ \frac1{(\zeta_d-1)k_d}\Bigr\},\qquad \beta_d=\frac{s-1}{k_d} .
+\]
+For $s=3$, $\alpha_d=3/(2k_d)$.
+
+\begin{lemma}[Demand and supply]\label{lem:demand}
+In such a configuration
+\begin{align}
+ k_d\bar F+\mathcal U&\le r'\bar S+\alpha_d\mathcal V,\qquad k_d\bar S_*+\mathcal V\le(s-1)\bar F+\beta_d\,\mathcal U,\label{eq:demand}\\
+ s(T-\bar S)&\ge L(k_d\bar S+\mathcal V)+\bar F-\beta_d\,\mathcal U,\label{eq:lowerT}\\
+ s\bigl[L(\bar F+\bar S)-T\bigr]&\ge L\bar S-\bar S_* .\label{eq:upperT}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+\step{1 (charges and credits)} At a high role with label $t\in(0,w]$, charge each wrong personal unit $\theta_\Hr(t)$ and credit each correct personal unit $\theta_\Hr(t)q(t)$; at a low role use $\theta_\Qr$. By calibration the wrong and correct masses of a pool are in the ratio $t:(1-t)$, so total charges equal total credits pool by pool. Ignore reports outside the active ranges and give certainties no credit. A correct unit earns at most $\theta(t)q(t)=1/L$, hence at most one per unit of base mass, since densities are at most $L$.
+
+\step{2 (the partner)} For $t+h\le w$,
+\begin{equation}\label{eq:partner}
+ k_dLq(h)\le\frac{\theta(t)-k_d}{k_d},
+\end{equation}
+because $\theta(t)-k_d=(w-t)/(Ltw)\ge h/(Ltw)$, $k_d^2L^2=(1-w)^2/w^2\le1/w^2$ and $t\le w-h\le w(1-h)$. Consider a success with a low starting role at label $t$ and a high partner at label $h$. The partner earns $\theta_\Hr(h)q(h)\le\eta k_dq(h)$ per personal unit, hence at most $\eta k_dLq(h)\le\eta(\theta(t)-k_d)/k_d$ per base unit by \eqref{eq:partner}, and at most one per base unit. If $\theta_\Qr(t)=\theta(t)$ this is at most $\alpha_d(\theta_\Qr(t)-k_d)$; if $\theta_\Qr(t)=\zeta_dk_d$, then $\alpha_d(\theta_\Qr(t)-k_d)\ge1$. Since the selected wrong agent has density at least one, the partner credit on successes is at most $\alpha_d\mathcal V$.
+
+Now consider a failure with a high starting role at label $t$ and a low partner at label $h\le w-t$. If $\theta_\Hr(t)=\eta k_d$, the partner earns at most one per base unit, and $\beta_d(\eta k_d-k_d)=(s-1)(\eta-1)=1$. Otherwise $\theta_\Hr(t)=\theta(t)$ and the partner earns at most $\zeta_dk_dLq(h)$ per base unit. For $s=3$ this is at most $2(\theta(t)-k_d)/k_d=\beta_d(\theta_\Hr(t)-k_d)$ by \eqref{eq:partner}. For $s=2$,
+\[
+ \zeta_dk_dLq(h)=\frac{h}{w(1-w)(1-h)}\le\frac{w-t}{t(1-w)}=\frac{\theta(t)-k_d}{k_d},
+\]
+because $h\,t\le(w-t)\,t\le(w-t)\,w(1-h)$, using $h\le w-t$ and $t\le w-h\le w(1-h)$. In both cases the low partner earns at most $\beta_d(\theta_\Hr(t)-k_d)$ per base unit.
+
+\step{3 (\eqref{eq:demand})} The charges on the selected wrong high units of failures are at least $k_d\bar F+\mathcal U$. They are paid by credits to correct high units on successes: the partner (at most $\alpha_d\mathcal V$ in total) and the other high roles, of which there are at most $r'$ per success (the partner is excluded, and when $m=s$ the wrong receiver is also a sender), each earning at most one per base unit. This gives the first inequality. The second follows in the same way with the low roles: at most $s-1$ other low roles per failure and the partner bound $\beta_d\mathcal U$; its left side uses the selected wrong personal mass $\bar S_*$.
+
+\step{4 (\eqref{eq:lowerT})} Each receiver has total $T$ and success mass at least $\bar S$, so the receivers' failure masses sum to at most $s(T-\bar S)$. The low credit needed is at least the low charge, at least $k_d\bar S_*+\mathcal V\ge k_d\bar S+\mathcal V$, and each unit of credit consumes at least $L$ personal units. In addition, on every failure the partner low role carries personal mass at least the base mass; if it earns $u$ per personal unit, a fraction $1-Lu\ge0$ of its mass earns nothing, which is at least $1-Lu$ per base unit, and $Lu\le\beta_d(\theta_\Hr(t)-k_d)$ by Step~2. Summing gives \eqref{eq:lowerT}.
+
+\step{5 (\eqref{eq:upperT})} Each receiver's total is at most $L(\bar F+\bar S)$. On each success the selected wrong agent is a receiver with personal mass below $L$ times the base mass by $L\cdot(\text{base})-(\text{personal})$; summing over successes gives a total deficit of $L\bar S-\bar S_*$, which is at most the sum of the $s$ receivers' deficits $L(\bar F+\bar S)-T$.
+\end{proof}
+
+\begin{lemma}[The repair interval]\label{lem:repairint}
+If
+\begin{equation}\label{eq:repaircond}
+ L(k_d-s)+s\ge(s-1)r'/k_d,
+\end{equation}
+then $\bar F+L\bar S\le T\le L(\bar F+\bar S)-(L-1)\bar S/k_d$.
+\end{lemma}
+
+\begin{proof}
+Since $\beta_dk_d=s-1$, multiplying the first inequality of \eqref{eq:demand} by $\beta_d$ and adding the second gives
+\begin{equation}\label{eq:comb}
+ k_d\bar S_*+(1-\alpha_d\beta_d)\mathcal V\le(s-1)r'\bar S/k_d,\qquad (s-1)\bar F+\beta_d\mathcal U\le(s-1)r'\bar S/k_d+\alpha_d\beta_d\mathcal V .
+\end{equation}
+We have $\alpha_d\beta_d\le L$: for $s=3$, $\alpha_d\beta_d=3/k_d^2\le1$; for $s=2$, $2/k_d^2\le1$ and, since $\zeta_d-1\ge2/(Lk_d)$, $1/((\zeta_d-1)k_d^2)\le L/(2k_d)\le L$. Hence $(s-1)\bar F+\beta_d\mathcal U-L\mathcal V\le(s-1)r'\bar S/k_d$, and \eqref{eq:lowerT} gives
+\[
+ sT\ge s\bar S+Lk_d\bar S+s\bar F-(s-1)r'\bar S/k_d\ge s\bar F+sL\bar S
+\]
+by \eqref{eq:repaircond}.
+
+For the upper end, by \eqref{eq:upperT} it suffices that $\bar S_*\le(L-s(L-1)/k_d)\bar S$, which by \eqref{eq:repaircond} follows from $\bar S_*\le(s-1)r'\bar S/k_d^2$. If $\alpha_d\beta_d\le1$ this is the first inequality of \eqref{eq:comb}. Otherwise $s=2$ and $\alpha_d\beta_d=1/((\zeta_d-1)k_d^2)>1$, which forces $L>2k_d$. As $\theta_\Qr\le\zeta_dk_d$, $\mathcal V\le(\zeta_d-1)k_d\bar S_*$, so $\alpha_d\beta_d\mathcal V\le\bar S_*/k_d$ and the first inequality of \eqref{eq:comb} gives $(k_d-1/k_d)\bar S_*\le r'\bar S/k_d$. Since $r'\le K+1\le k_d^2+1$ (Lemma~\ref{lem:repaircond}) and $k_d^2\ge19$, $\bar S_*\le(k_d^2+1)\bar S/(k_d^2-1)\le\tfrac{10}{9}\bar S$, and $L-\tfrac{10}{9}\ge2(L-1)/k_d$ because $L>2k_d$ and $k_d>4$. This is the required bound.
+\end{proof}
+
+\begin{lemma}[When the repair condition holds]\label{lem:repaircond}
+Condition \eqref{eq:repaircond} holds if $s=3$ and $L>2$, and if $s=2$ except possibly when $m=1$ and $L<2$.
+\end{lemma}
+
+\begin{proof}
+\step{1 ($s=3$)} From \eqref{eq:K}, $K\ge2r-3-m$ (and $K=2r-2$ if $m=0$), while $2r'\le2r-2-2\cdot\one\{m=3\}$; since $m\le3$, $2r'\le K+4\le k_d^2+4$. With $L>2$ and $k_d\ge6$, $L(k_d-3)+3\ge2k_d-3\ge k_d+4/k_d$.
+
+\step{2 ($s=2$)} Here $r=n-2+m$, so $r'=n-3+m-\one\{m=2\}$. If $m=0$, $K=r-1=n-3=r'$ by Lemma~\ref{lem:K}. If $m=2$, both mixed senders retain no low role, and each receiver can choose the other receiver as neighbor and retain all $n-2$ pure senders, so $K=n-2=r'$. In both cases $r'\le k_d^2$ and $L(k_d-2)+2-k_d=(L-1)(k_d-2)\ge0$. If $m=1$, $r'=n-2\le K+1\le k_d^2+1$, and for $L\ge2$, $L(k_d-2)+2\ge2k_d-2\ge k_d+1/k_d$.
+\end{proof}
+
+\begin{lemma}[Two receivers, one mixed agent, $L<2$]\label{lem:s2m1}
+If $s=2$, $m=1$ and $L<2$, then $\gap=d_e$ and $\supp\le r+s$.
+\end{lemma}
+
+\begin{proof}
+Let the receivers be $1$ and $2$ with $1$ mixed, so $(1,2)\in E$, and let $n-2$ pure senders remain. Take the prices of Lemma~\ref{lem:maxprices}. The row of $\Hr_1$ (neighbor $\Qr_2$) is empty, so $x_1=0$. The row of $\Qr_2$ is largest with neighbor $\Hr_1$, retaining all pure senders, so $y_2\ge y_1$; scale $y_2=1$ and write $y_1=x$. Each pure sender retains one low role, so its price lies in $[x/k_0,1/k_0]$, and $k_0=\sum_{\text{pure}}x_i$. The rows of $\Qr_1$ and $\Qr_2$ differ by at most one pure price, so $k_0(1-x)\le1/k_0$ and $x\ge1-1/K$, with $K\ge19$ by Lemma~\ref{lem:s2lower}.
+
+Raise $x_1$ to $x/(2k_0)$. The row of $\Qr_1$ never contains $\Hr_1$, and a row of $\Qr_2$ containing $\Hr_1$ has a pure neighbor whose price, at least $x/k_0$, it loses; choosing $\Hr_1$ as neighbor instead is better. Hence $\max_vc_{uv}$ is unchanged at every low role, and the first inequality of \eqref{eq:endpoint} still holds everywhere (at $\Hr_1$ trivially, since its row is empty). At a low start, $C_v\le1+x\le2\le Kx\le(k_0+1/L)^2y_j$. At a pure high start $\Hr_i$ with neighbor $\Qr_j$, $C_v\le k_0+x/(2k_0)$ and $(k_0+1/L)^2x_i\ge(K+k_0)x/k_0$ for $L\le2$; the required inequality $(K+k_0)x\ge K+x/2$ follows from $x\ge1-1/K$ and $k_0-k_0/K\ge3/2$ for $K\ge19$. At the start $\Hr_1$ we check \eqref{eq:test} directly at $w=1-d_e$: $c_{uv}=0$, and by \eqref{eq:qbound} with $\kappa$ replaced by $k_0$, $L^2q(t)q(w-t)\le1/(4K)$, so the left side is at most $(k_0+x/(2k_0))/(4K)=(K+x/2)/(4Kk_0)<x/(2k_0)$, using $x\ge1-1/K$. Lemma~\ref{lem:cert} gives $\gap\le d_e$, and Proposition~\ref{prop:end} gives a model on at most $r+s$ states.
+\end{proof}
+
+\begin{lemma}[Restoring the totals]\label{lem:repair}
+If \eqref{eq:repaircond} holds, the configuration can be changed into a model with guaranteed gap at least $d$ on the same states.
+\end{lemma}
+
+\begin{proof}
+Only pure senders can have totals different from $T$. Fix a pure sender $i$ and let $\bar F_i$ be the base mass of the failures on which $i$ is the selected wrong agent. On these failures $i$ is wrong at a label $t\le w$ and needs correct mass at least $(1-w)/w=Lk_d$ times its wrong mass, while its correct mass, all on successes, is at most $L\bar S$; hence $\bar F_i\le\bar S/k_d$. Give $i$ density $L$ on every success and density one on its selected failures. On every other failure $i$ reports the correct certainty (a pure sender has no low role to supply); give it there a density in $[1,L]$ to be chosen. Its total can then be any point of $[\bar F+L\bar S,\ L(\bar F+\bar S)-(L-1)\bar F_i]$, which contains $T$ by Lemma~\ref{lem:repairint} and $\bar F_i\le\bar S/k_d$. Keep each of $i$'s old reports as a signal and replace it by $i$'s new posterior given that signal. In each pool of a positive label, the success weights have weakly increased and the failure weights weakly decreased, so the posterior has not fallen; the pools of the certainties contain one outcome only and keep their reports. Agent $i$ is a pure sender, so its report enters only as the larger side of comparisons, which are preserved; in particular the selected witness of every state survives, since on failures the selected high end is the wrong agent and the selected low end is a receiver, and a pure sender appears in a selected edge only as the high end. Other agents' measures and reports are unchanged. All densities stay in $[1,L]$, so after the common normalization the cap holds. The repairs of different pure senders are independent.
+\end{proof}
+
+\subsection{Pooling second states}\label{sec:pool}
+
+\begin{proof}[Proof of Theorem~\ref{thm:large}]
+\step{1 (cases)} Stars have $\supp\le n$. If $s\ge4$, or $s=3$ and $L\le2$, Lemma~\ref{lem:endsuff} gives $\supp\le2n$, and so does Lemma~\ref{lem:s2m1} for $s=2$, $m=1$, $L<2$. In the remaining cases \eqref{eq:repaircond} holds by Lemma~\ref{lem:repaircond}. Let $d^*=\gap$; then $d^*\ge d_e>d_0$, because $K\ge19$ by Lemma~\ref{lem:s2lower} if $s=2$ and $K\ge36$ as in Step~2 of the proof of Lemma~\ref{lem:endsuff} (which holds for every $L$) if $s=3$, so that Proposition~\ref{prop:end} attains $d_e$. If $d^*=d_e$, Proposition~\ref{prop:end} gives at most $r+s\le2n$ states. Suppose $d^*>d_e$.
+
+\step{2 (a minimal relaxed representation)} By Lemma~\ref{lem:repair}, a target $d\in[d_e,1)$ is feasible exactly when zero is a convex combination of relaxed columns. Choose such a representation at $d^*$ with the least number $\nu$ of columns, and let $\nu_0\le r+s=n+m$ be the number of its distinct starting roles. The argument of Lemma~\ref{lem:count}, with $s-1$ instead of $n-1$ difference coordinates, gives $\nu\le\nu_0+s-1$.
+
+\step{3 (a supporting hyperplane)} Consider the relaxed columns whose starting roles are among the $\nu_0$ roles and whose supplies vanish outside them, in the space of these $\nu_0$ role coordinates and the $s-1$ differences. Zero is not in the interior of their convex hull: otherwise finitely many of them would contain a small cross-polytope around zero in their hull, and a small increase of $d$ at fixed normalized labels and density vectors would preserve the zero patterns of the supplies and this containment, contradicting optimality. Hence there are $(z,\lambda)\ne0$, with $\lambda$ supported on the receivers and $\sum\lambda_\ell=0$, such that $Y\cdot z+\Pi\cdot\lambda\le\Gamma z_u$ for all these columns. The columns of the representation satisfy this with equality, because their weighted sum is zero. Columns with $t=0$ give $z\ge0$. When $L=1$, the difference coordinates vanish identically; we drop them and take $\lambda=0$.
+
+\step{4 (positive prices at pure high starts)} Let $u=\Hr_i$, with $i$ a pure sender, start a column of the representation with two states of positive mass ($0<t<w$ and $b>0$). Then $z_u>0$. Indeed, if $\lambda\ne0$, choose in each state density $L$ at agents with $\lambda_\ell>0$ and one elsewhere, rescaled to be anchored; this preserves the supply patterns and makes $a\cdot\lambda>0$, so the column inequality forces $\Gamma z_u>0$. If $\lambda=0$ and $z_u=0$, equality for this column forces $z=0$ at every role supplied by its two states, which are all roles outside the vertices $i$ and $j$. Positive prices can then sit only at vertex $j$. A started role with positive price has a positive total request, because every column has a positive request (Lemma~\ref{lem:gamma}), so it receives supply by balance, and by equality the supplying column must start at a role with positive price at a vertex different from the supplied one, which is impossible. So $z=0$ and $\lambda=0$, a contradiction.
+
+\step{5 (few labels at pure starts)} Fix such a column with partner $\Qr_j$. Every label in $(0,w)$ and all density vectors on this traversal preserve the restricted supply pattern, so as in Step~3 of Lemma~\ref{lem:separate}
+\[
+ z_u\ge q(t)\max_{a\in A_i}\bigl[c_{uv}(a)+a_jq(w-t)\hat C_v\bigr]\qquad(0<t<w),
+\]
+with equality at the chosen label, where $\hat C_v\ge z_u>0$ (take unit densities). The bracket does not involve $a_i$, since $i$ has no low role and $\lambda_i=0$. Keep $a_i=1$. The box $[1,L]$ for the other coordinates consists of admissible vectors, and every admissible vector either lies in it or, after $a_{-i}$ is divided by its smallest entry (at most one), moves into it without lowering a positive value. So the other coordinates may be taken to range over this box. The terms outside $j$ then maximize independently, with a sum $D_j$ that does not depend on $i$, because other pure senders also have zero coefficients; $\lambda_j$ and $\hat C_v$ do not depend on $i$ either, since $\hat C_v$ sums the high prices at all vertices other than $j$. The positive maximum is therefore attained on one of the branches
+\[
+ q(t)\bigl[D_j+\mathsf B\bigl(\lambda_j+q(w-t)\hat C_v\bigr)\bigr],\qquad\mathsf B\in\{1,L\}.
+\]
+All pure starts with partner $\Qr_j$ face the same maximization, so their prices $z_u$ equal the same global maximum. For fixed $j$ and $\mathsf B$, clearing the denominator $(1-t)(1-w+t)$ in the difference between this maximum and the branch gives a quadratic that is nonnegative on $[0,w]$ and positive at $t=0$; an interior zero is a double root, so at most one interior label attains the maximum. If $\lambda_j\ge0$, only $\mathsf B=L$ is needed. Since $\sum_j\lambda_j=0$, at least one receiver has $\lambda_j\ge0$. Hence at most $2s-1$ pairs of partner and interior label occur at pure high starts.
+
+\step{6 (pooling)} Consider the pure high starts whose starting role has exactly one request. Group their second states by the pair of partner and label, and merge each group into one state by adding the personal masses. In a group the partner reports the same low label. Each generating pure sender reports its own high label in every state of the group: in its own second state as correct starting role, and in the others as omitted role, whose supply goes to its only request, which has the same label. Every other agent with a high role is omitted throughout, and its supplies simply add; a pure receiver other than the partner reports the certainty $1$ throughout. Adding masses preserves the cap and the guarantee, and the remaining requests are allocated after merging, with at most $\nu-\nu_0$ cuts as in Lemma~\ref{lem:count}.
+
+\step{7 (count)} At most $2(\nu-\nu_0)$ columns start at roles with several requests, because $\varrho\le2(\varrho-1)$ for $\varrho\ge2$. At most $s+m$ starting roles are not pure high roles. Counting first states, merged second states, other second states and cuts,
+\[
+ \supp\le\nu+(2s-1)+2(\nu-\nu_0)+(s+m)+(\nu-\nu_0)\le\nu_0+7s+m-5\le n+2m+7s-5,
+\]
+using $\nu\le\nu_0+s-1$ and $\nu_0\le n+m$. With $m\le s$ and $s\le3$ this is at most $n+22\le2n$ for $n\ge22$. Finally apply Lemma~\ref{lem:repair}, which adds no states.
+\end{proof}
+
+\section{Interpretation}\label{sec:interp}
+
+Consider a regulator comparing divisions' probability forecasts for the same stress event. A reporting rule might release only the existence of a large discrepancy along an approved comparison. Under the assumptions of Section~\ref{sec:model}, a guaranteed margin above the value $\gap$ rules out the entire class of calibrated models with cap $L$. A single realization with a large spread does not test an almost-sure guarantee. Nor does a feasible guarantee identify which priors or information structure generated the reports.
+
+For a cycle with $n\ge4$ agents, a guarantee $d<1$ requires, by Theorem~\ref{thm:cycle},
+\[
+ L\ge\max\Bigl\{1,\frac d{(n-2)(1-d)}\Bigr\},
+\]
+and this bound is attained. With five agents and a guaranteed margin of $0.9$, the least feasible cap is three. With a common prior, the same cycle permits at most $0.75$, the value of \cite{co2024} for five agents. The comparison relies on a cap on the likelihoods of all events. Bounds on differences between unconditional probabilities of the outcome alone would define a different restriction.
+
+The results on the number of states have a separate implication for computation. A search restricted to two states per agent can wrongly suggest that a feasible margin is impossible: the triangle at $L=4$ needs twelve states, whereas the five-agent cycle at the same cap needs ten. For panels of at least $22$ agents, a search over $2n$ states is sufficient even for the worst graph. This does not bound the time required to solve the resulting nonlinear program.
+
+\section{Programs and numerical checks}\label{sec:programs}
+
+The programs are in the folder \texttt{code} of the repository and write their outputs to the folder \texttt{results}. No data are used and nothing is random. The computations check instances of the constructions and do not replace the proofs. All checks start from the raw definition (Definition~\ref{def:model}): positive masses, the pairwise cap on every state, equal personal totals, calibration of every report value of every agent, and the guaranteed gap on every state (program \texttt{model\_check.py}).
+
+\emph{Elementary constructions} (\texttt{constructions.py}, rational arithmetic). The chain of Table~\ref{tab:chain}; the benchmarks of Lemma~\ref{lem:bench} for $L\in\{1,2,5/2,4,100\}$; the star models of Proposition~\ref{prop:stars} for nine pairs $(a,L)$ with $L\sqrt a$ rational ($a\in\{1,4,9,16\}$), with gap equal to the closed form and $a+1$ states, together with their reversals; and the endpoint model of the directed cycle for $n=4,\dots,9$ and $L\in\{1,3/2,3,4,100\}$, with $2n$ states and gap $L(n-2)/(1+L(n-2))$, checked against both the cycle and the complete graph. In total 45 models are listed in \texttt{results/constructions.csv}. The program also solves the mass equations of Step~4 of Theorem~\ref{thm:cycle} exactly for $n=4,\dots,9$ and confirms that $f_i=\varsigma_i=1/n$ is their only solution.
+
+\emph{The triangle} (\texttt{triangle.py}, exact arithmetic in $\mathbb Q(\sqrt2)$ with SymPy). For $L\in\{3,4,10,100\}$, the identities of Step~1 of Theorem~\ref{thm:tri}, the shape of the quadratic \eqref{eq:triquad} and the twelve-state model of Table~\ref{tab:tri}; for $L\in\{1,2,12/5\}$, the two-state model of Proposition~\ref{prop:trismall}. It also enumerates all 4{,}095 nonempty sets of the twelve pairs of role and label of Step~4 and confirms that only the full set is closed under the implications used there. The model at $L=4$ is saved as \texttt{results/triangle\_L4.csv}.
+
+\emph{Two reciprocal receivers} (\texttt{two\_receivers.py}, 60-digit floating point with mpmath, tolerance $10^{-40}$). For $N=2,\dots,20$, $L\in\{20,50,100,500,1000\}$ and every split of the outside senders, it compares the closed form \eqref{eq:switch} with the sign of the quadratic of Lemma~\ref{lem:kappa}, and when \eqref{eq:switch} holds it finds $\kappa$ by bisection, builds the $N+4g$ states of Lemma~\ref{lem:twoconstruct} and checks the model (937 models). This is a high-precision numerical check, not an exact one. The models of Table~\ref{tab:examples} are saved as \texttt{results/two\_receivers\_n4.csv} and \texttt{results/two\_receivers\_n5.csv}.
+
+\emph{Partner inequalities} (\texttt{partner\_check.py}, rational arithmetic). For $s=2$ and $s=3$, ten values of $L$ from $1$ to $10^4$ and five values of $k_d$ from $9/2$ to $100$, it checks the two partner bounds of Step~2 of Lemma~\ref{lem:demand} with the clipped functions $\theta_\Hr,\theta_\Qr$ and the constants $\alpha_d,\beta_d$ of Section~\ref{sec:repair}, at all $1{,}770$ pairs of labels $t=wi/60$, $h=wj/60$ with $i,j\ge1$ and $i+j\le60$, together with $\alpha_d\beta_d\le L$ and the implication $\alpha_d\beta_d>1\Rightarrow L>2k_d$ used in Lemma~\ref{lem:repairint}. The least slacks are saved as \texttt{results/partner\_check.csv}.
+
+\emph{Runner} (\texttt{reproduce\_all.py}). It runs the four programs, rebuilds Table~\ref{tab:examples} from the three saved models (\texttt{results/table5.csv}) and saves the printed output as \texttt{results/run\_log.txt}.
+
+\section{Limits}\label{sec:limits}
+
+\paragraph{Model.} The outcome is binary and all agents forecast the same event. The cap bounds the ratio of every pair of priors on every event; other notions of heterogeneous priors, such as bounds on the probability of the outcome alone or a fixed tuple of priors, define different problems. Priors and information are chosen jointly by the designer.
+
+\paragraph{What the number of states measures.} The minimum number of states is the size of the smallest joint model attaining the value. It is not the number of signals of any agent, and it does not measure communication.
+
+\paragraph{Bounds that are not sharp.} The bound $2(r+s)+3n-3$ of Theorem~\ref{thm:main} is an upper bound and is not sharp in general. The threshold $22$ in Theorem~\ref{thm:large} is sufficient and not optimized; the least threshold is known only to lie between $6$ and $22$. The triangle shows that a bound of the form $Cn$ valid for all $n$ needs $C\ge4$; whether $4n$ states always suffice is open.
+
+\paragraph{Computation.} Corollary~\ref{cor:decide} is a decidability statement; it gives no efficient algorithm, and the number of report partitions grows quickly.
+
+\paragraph{Programs.} The programs check finitely many instances. The checks for the triangle, the elementary constructions and the partner inequalities are exact; those for two reciprocal receivers are in high-precision floating point. The proofs are not machine-checked.
+
+\section{Conclusion}
+
+A guarantee that some comparison holds can be sustained by changing the identity of the disagreeing agents from state to state. The graph restricts which changes are possible, and the prior cap restricts how differently the agents can weight the states. Together these restrictions give a finite implementation problem with a sharp large-panel count of states and strict small-panel exceptions. The proofs track both the correctly directed probability mass for each report and the normalization of each agent's prior. The second requirement remains binding even when the witnessing comparison is free to change with the state.
+
+\section{How this work was carried out}\label{sec:ai}
+
+{\sloppy The modeling work in this paper was carried out by the author with the use of two AI systems, Astra~6.3 (OpenAI) and Claude Fable~5.2 (Anthropic), under the author's direction and step-by-step guidance. The author chose the problem, directed the work at each stage, decided which results to pursue and set the standards of verification. Under that direction the AI systems were used to derive and check the proofs, to write the programs, to run the computations and to draft the text. The author has read the statements of the results and followed the overall structure of the proofs, but has not checked every argument line by line. The line-by-line verification was delegated to a second AI system, Claude Fable 5.2, which checked the arguments separately and corrected them where needed. The author is responsible for the content and for any errors. The results have not yet been peer reviewed.\par}
+
+\textbf{Status of the claims:} \emph{Proved in the text:} all numbered results. \emph{Checked by exact computation:} instances of the constructions of Table~\ref{tab:chain}, Lemma~\ref{lem:bench}, Proposition~\ref{prop:stars}, Theorem~\ref{thm:cycle}, Theorem~\ref{thm:tri} (at $L\in\{3,4,10,100\}$) and Proposition~\ref{prop:trismall}; the incidence step of Theorem~\ref{thm:tri}; and the partner inequalities of Lemma~\ref{lem:demand} on a rational grid. \emph{Checked in high-precision floating point:} 937 instances of the construction of Lemma~\ref{lem:twoconstruct} and the equivalence of \eqref{eq:switch} with the sign test of Lemma~\ref{lem:kappa} on the same grid. \emph{Taken from the literature:} the value $(n-2)/(n-1)$ for the complete graph at $L=1$ and its attainment on $2n$ states, due to \cite[Theorem~1.3]{co2024}, which Theorem~\ref{thm:cycle} contains as a special case (Remark~\ref{rem:co}); the proofs here do not use it.
+
+\textbf{Limits:} They are listed in Section~\ref{sec:limits}. In short: a binary outcome and a cap on all likelihood ratios; the general bound on the number of states is not sharp; the large-panel threshold is not optimized; whether $4n$ states always suffice is open; the programs check instances and the two-receiver checks are numerical.
+
+{\sloppy\textbf{Programs and saved outputs:} The programs and their saved outputs are at \url{https://github.com/tatashbar/limits-of-bayesian-agreement}. Section~\ref{sec:programs} describes them, and the file \texttt{code/README.md} gives the command and the run time of each.\par}
+
+\begin{thebibliography}{99}
+
+\bibitem[\citeauthoryear{Alonso and C\^amara}{2016}]{ac} Alonso, R., and C\^amara, O. (2016). Bayesian persuasion with heterogeneous priors. \emph{Journal of Economic Theory}, 165, 672--706. \href{https://doi.org/10.1016/j.jet.2016.07.006}{doi:10.1016/j.jet.2016.07.006}.
+
+\bibitem[\citeauthoryear{Arieli and Babichenko}{2024}]{ab24} Arieli, I., and Babichenko, Y. (2024). A population's feasible posterior beliefs. \emph{Journal of Economic Theory}, 215, article 105764. \href{https://doi.org/10.1016/j.jet.2023.105764}{doi:10.1016/j.jet.2023.105764}.
+
+\bibitem[\citeauthoryear{Arieli, Babichenko and Sandomirskiy}{2023}]{abs23} Arieli, I., Babichenko, Y., and Sandomirskiy, F. (2023). Feasible conditional belief distributions. arXiv:2307.07672 (first version titled ``Persuasion as transportation''). \href{https://doi.org/10.48550/arXiv.2307.07672}{doi:10.48550/arXiv.2307.07672}.
+
+\bibitem[\citeauthoryear{Arieli, Babichenko, Sandomirskiy and Tamuz}{2021}]{abst} Arieli, I., Babichenko, Y., Sandomirskiy, F., and Tamuz, O. (2021). Feasible joint posterior beliefs. \emph{Journal of Political Economy}, 129(9), 2546--2594. \href{https://doi.org/10.1086/714993}{doi:10.1086/714993}.
+
+\bibitem[\citeauthoryear{Aumann}{1976}]{aumann} Aumann, R. J. (1976). Agreeing to disagree. \emph{Annals of Statistics}, 4(6), 1236--1239. \href{https://doi.org/10.1214/aos/1176343654}{doi:10.1214/aos/1176343654}.
+
+\bibitem[\citeauthoryear{Burdzy and Pal}{2021}]{bpal} Burdzy, K., and Pal, S. (2021). Can coherent predictions be contradictory? \emph{Advances in Applied Probability}, 53(1), 133--161. \href{https://doi.org/10.1017/apr.2020.51}{doi:10.1017/apr.2020.51}.
+
+\bibitem[\citeauthoryear{Burdzy and Pitman}{2020}]{bpitman} Burdzy, K., and Pitman, J. (2020). Bounds on the probability of radically different opinions. \emph{Electronic Communications in Probability}, 25, 1--12. \href{https://doi.org/10.1214/20-ECP296}{doi:10.1214/20-ECP296}.
+
+\bibitem[\citeauthoryear{Cichomski and Os\k{e}kowski}{2021}]{co2021} Cichomski, S., and Os\k{e}kowski, A. (2021). The maximal difference among expert's opinions. \emph{Electronic Journal of Probability}, 26, 1--17. \href{https://doi.org/10.1214/21-EJP675}{doi:10.1214/21-EJP675}.
+
+\bibitem[\citeauthoryear{Cichomski and Os\k{e}kowski}{2024}]{co2024} Cichomski, S., and Os\k{e}kowski, A. (2024). Contradictory predictions with multiple agents. \emph{ALEA, Latin American Journal of Probability and Mathematical Statistics}, 21, 369--383. \href{https://doi.org/10.30757/ALEA.v21-16}{doi:10.30757/ALEA.v21-16}.
+
+\bibitem[\citeauthoryear{Cichomski and Os\k{e}kowski}{2024b}]{co2024b} Cichomski, S., and Os\k{e}kowski, A. (2024b). Coherent distributions on the square: extreme points and asymptotics. \emph{Journal of Applied Probability}, 61(4), 1240--1262. \href{https://doi.org/10.1017/jpr.2024.1}{doi:10.1017/jpr.2024.1}.
+
+\bibitem[\citeauthoryear{Cichomski and Os\k{e}kowski}{2025}]{co2025} Cichomski, S., and Os\k{e}kowski, A. (2025). On the existence of extreme coherent distributions with no atoms. \emph{Journal of Theoretical Probability}, 38, article 7. \href{https://doi.org/10.1007/s10959-024-01370-0}{doi:10.1007/s10959-024-01370-0}.
+
+\bibitem[\citeauthoryear{Cichomski and Petrov}{2023}]{cp} Cichomski, S., and Petrov, F. (2023). A combinatorial proof of the Burdzy--Pitman conjecture. \emph{Electronic Communications in Probability}, 28, 1--7. \href{https://doi.org/10.1214/23-ECP512}{doi:10.1214/23-ECP512}.
+
+\bibitem[\citeauthoryear{Dawid, DeGroot and Mortera}{1995}]{ddm} Dawid, A. P., DeGroot, M. H., and Mortera, J. (1995). Coherent combination of experts' opinions (with discussion). \emph{Test}, 4(2), 263--313. \href{https://doi.org/10.1007/BF02562628}{doi:10.1007/BF02562628}.
+
+\bibitem[\citeauthoryear{Gizatulina and Hellman}{2019}]{gh} Gizatulina, A., and Hellman, Z. (2019). No trade and yes trade theorems for heterogeneous priors. \emph{Journal of Economic Theory}, 182, 161--184. \href{https://doi.org/10.1016/j.jet.2019.04.006}{doi:10.1016/j.jet.2019.04.006}.
+
+\bibitem[\citeauthoryear{He, Sandomirskiy and Tamuz}{2026}]{hst} He, K., Sandomirskiy, F., and Tamuz, O. (2026). Private private information. \emph{Journal of Political Economy}, 134(5), 1561--1606. \href{https://doi.org/10.1086/739833}{doi:10.1086/739833}.
+
+\bibitem[\citeauthoryear{Hellman}{2013}]{hellman} Hellman, Z. (2013). Almost common priors. \emph{International Journal of Game Theory}, 42(2), 399--410. \href{https://doi.org/10.1007/s00182-012-0347-5}{doi:10.1007/s00182-012-0347-5}.
+
+\bibitem[\citeauthoryear{Levy, Moreno de Barreda and Razin}{2022}]{lmr} Levy, G., Moreno de Barreda, I., and Razin, R. (2022). Persuasion with correlation neglect: a full manipulation result. \emph{American Economic Review: Insights}, 4(1), 123--138. \href{https://doi.org/10.1257/aeri.20210007}{doi:10.1257/aeri.20210007}.
+
+\bibitem[\citeauthoryear{Monderer and Samet}{1989}]{ms89} Monderer, D., and Samet, D. (1989). Approximating common knowledge with common beliefs. \emph{Games and Economic Behavior}, 1(2), 170--190. \href{https://doi.org/10.1016/0899-8256(89)90017-1}{doi:10.1016/0899-8256(89)90017-1}.
+
+\bibitem[\citeauthoryear{Morris}{1995}]{morris95} Morris, S. (1995). The common prior assumption in economic theory. \emph{Economics and Philosophy}, 11(2), 227--253. \href{https://doi.org/10.1017/S0266267100003382}{doi:10.1017/S0266267100003382}.
+
+\bibitem[\citeauthoryear{Neeman}{1996}]{neeman} Neeman, Z. (1996). Approximating agreeing to disagree results with common $p$-beliefs. \emph{Games and Economic Behavior}, 12(1), 162--164. \href{https://doi.org/10.1006/game.1996.0011}{doi:10.1006/game.1996.0011}.
+
+\end{thebibliography}
+\end{document}

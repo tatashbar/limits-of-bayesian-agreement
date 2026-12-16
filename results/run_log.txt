@@ -1,0 +1,21 @@
+---- constructions.py (5 s) ----
+constructions.py: 45 models checked exactly; all conditions hold.
+---- triangle.py (32 s) ----
+triangle L=3: 12 states verified, gap = 19/14 - 3*sqrt(2)/7 = 0.751051330412
+triangle L=4: 12 states verified, gap = 11/9 - 8*sqrt(2)/27 = 0.803195981519
+triangle L=10: 12 states verified, gap = 67/63 - 20*sqrt(2)/189 = 0.913839834670
+triangle L=100: 12 states verified, gap = 6667/6633 - 200*sqrt(2)/19899 = 0.990911969824
+triangle L=1: two-state model, gap 1/2
+triangle L=2: two-state model, gap 2/3
+triangle L=12/5: two-state model, gap 12/17
+triangle incidence: 4095 nonempty subsets, only the full set of 12 is closed
+---- two_receivers.py (163 s) ----
+n=4 L=100 split 1+1: gap 0.992990852521 on 10 states
+n=5 L=100 split 1+2: gap 0.994263679084 on 11 states
+two_receivers.py: switch condition agrees with the polynomial test on all cases; 937 models with the switch condition built and checked (tolerance 1e-40).
+---- partner_check.py (26 s) ----
+partner_check.py: 100 cases, 177000 label pairs each side; both partner inequalities hold exactly.
+---- Table 5 (rebuilt from the saved models) ----
+directed triangle, 4, 0.803196, 6, 12
+reciprocal receivers, split 1+1, 100, 0.992991, 8, 10
+reciprocal receivers, split 1+2, 100, 0.994264, 10, 11
